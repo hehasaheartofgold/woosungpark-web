@@ -93,7 +93,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 @media (max-width:700px){ .cards{grid-template-columns:1fr} .thumb img{--k:.72} .thumb.empty{width:180px;height:135px} .card h3{font-size:19.8px} .card .tags{font-size:12.6px} }
 
 /* 작품 페이지 — 카드를 누르면 페이지가 바뀜 (주소 #작품) */
-.page{padding-top:22px}
+.page{padding-top:22px;max-width:1100px;margin:0 auto}
 .page .back{font-size:21.6px;display:inline-block;margin-bottom:14px;color:var(--dim);text-decoration:none}
 .page .back:hover{color:var(--accent)}
 .page .cat{color:var(--dim);margin-bottom:10px}
@@ -102,6 +102,8 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .page .hero{aspect-ratio:16/9;max-height:72vh;max-width:1100px;width:100%;border-radius:8px;overflow:hidden;background:#e4e1d7;margin-bottom:18px}
 .page .hero.video{background:#000;max-height:none}
 .page .hero iframe{width:100%;height:100%;border:0;display:block}
+/* 게임은 전체화면일 때와 같은 비율(이 화면의 가로:세로)로, 크기만 줄여서 */
+.page .hero.game{background:#000;aspect-ratio:var(--scr,16/9);max-height:none;width:min(100%,calc(80vh * var(--scr,1.78)));margin-left:auto;margin-right:auto}
 .page .hero img{width:100%;height:100%;object-fit:contain;display:block;background:#e4e1d7}
 .page .body{max-width:44em;font-size:23px}
 .page .body p{margin:0 0 .9em}
@@ -373,11 +375,14 @@ function renderWork(it){
     const src = kind === "yt" ? `https://www.youtube-nocookie.com/embed/${id}` : `https://player.vimeo.com/video/${id}?badge=0&byline=0&title=0`;
     return `<div class="hero video"><iframe src="${src}" title="${esc(it.t)} 영상" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`;
   };
-  const hero = it.video ? it.video.map(embed).join("")
+  const play = (it.links || []).find(([n]) => n === "웹에서 하기");
+  const game = play ? `<div class="hero game"><iframe src="${play[1]}" title="${esc(it.t)} 플레이" allow="camera; microphone; fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>` : "";
+  const hero = game ? game + (it.video || []).map(embed).join("")
+    : it.video ? it.video.map(embed).join("")
     : it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : `<div class="hero"></div>`;
   const all = [...(it.links || []), ...(it.ref || [])];
   const links = all.length ? `<ul class="go">${all.map(([n,u]) =>
-      `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : "";
+      `<li><a href="${u}" target="_blank" rel="noopener">${n === "웹에서 하기" ? "새 창에서 하기" : n}</a></li>`).join("")}</ul>` : "";
   work.innerHTML = `
     <a class="back" href="#${it._sec.id}" data-back>← ${it._sec.title}</a>
     <h2>${esc(it.t)} <span class="y">(${esc(it.y)})</span></h2>
@@ -418,9 +423,12 @@ function show(name){
   if (current !== name) { views[name].style.animation = "none"; views[name].offsetWidth; views[name].style.animation = ""; }
   current = name;
 }
+const setScr = () => document.documentElement.style.setProperty("--scr", (screen.width / screen.height).toFixed(4));
+setScr(); window.addEventListener("resize", setScr);
 function route(){
   requestAnimationFrame(() => tightenEN(current === "work" ? views.work : current === "tag" ? views.tag : document.body));
   const h = decodeURIComponent(location.hash.slice(1));
+  if (!BYID[h]) work.innerHTML = "";   // 작품 페이지를 떠나면 게임·영상(카메라 포함)을 끔
   if (h.startsWith("tag/")) { restoreHome = false; renderTag(h.slice(4)); show("tag"); mark(""); window.scrollTo(0, 0); return; }
   if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
   if (h === "about") { restoreHome = false; show("about"); mark("about"); window.scrollTo(0, 0); return; }
