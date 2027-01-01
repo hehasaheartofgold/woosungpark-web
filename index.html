@@ -221,8 +221,6 @@ const DATA = [
     { t:"박우성의 비밀", tags:"Web | ml5.js", y:2026, img:"secret", d:"주변 시야로만 보이는 비밀 (훔쳐보는 게임)",
       f:{ "종류":"웹 인터랙션", "내용":"정면으로는 안 보이고 주변 시야로만 보이는 비밀을 훔쳐본다.", "도구":"웹 · ml5.js", "공개":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" },
       links:[["웹에서 하기",G+"secret/"]] },
-    { t:"PP 웹사이트", tags:"Web", y:2026, d:"PaTI 한배곳 4학년 콜렉티브 PP의 온라인 공간이자 졸업전시 웹사이트 (웹 TF)",
-      f:{ "종류":"웹사이트", "내용":"PaTI 졸업전시 《파티파티: 아마 가능할 거야 Probably Possible》 웹사이트 — 웹 TF로 제작", "도구":"HTML · JS", "공개":"elemenopp.com" }, play:"https://elemenopp.com", links:[["elemenopp.com","https://elemenopp.com"]] },
     { t:"todotodo", tags:"App", y:2026, d:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱",
       f:{ "종류":"맥 메뉴바 앱", "내용":"할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱", "도구":"Swift · SwiftUI" } },
     { t:"Body Language / Hand Language", tags:"Web | ml5.js | p5.js", y:2025, d:"몸과 손을 따라붙는 한국어, 닿지 못하는 프랑스어",
@@ -366,7 +364,22 @@ DATA.forEach(s => s.items.forEach((it, n) => {
   it._id = id; it._sec = s; ALL.push(it); BYID[id] = it;
 }));
 
-box.innerHTML = DATA.map((s,i) => `
+/* 메인(주소 없음): 항목 상관없이 전부 최신순 — 여러 항목에 있는 작품은 한 번만 */
+const dateKey = y => {
+  const t = String(y), m = t.match(/(\d{4})(?:\.(\d{1,2}))?(?:\.(\d{1,2}))?/);
+  if (!m) return 0;
+  let Y = +m[1];
+  const end = !m[2] && t.match(/\d{4}\s*[–-]\s*(\d{2})\b/);   // 2024–25 → 2025
+  if (end) Y = 2000 + +end[1];
+  return Y * 10000 + (+m[2] || 0) * 100 + (+m[3] || 0);
+};
+const seen = new Set();
+const LATEST = ALL.filter(it => !seen.has(it.t) && seen.add(it.t))
+  .map((it, i) => [it, i]).sort((a, b) => dateKey(b[0].y) - dateKey(a[0].y) || a[1] - b[1]).map(x => x[0]);
+box.innerHTML = `
+  <section id="latest">
+    <div class="cards">${LATEST.map(card).join("")}</div>
+  </section>` + DATA.map((s,i) => `
   <section id="${s.id}">
     <h2>${s.title}<span class="n mono">${s.items.length}</span></h2>
     ${s.intro ? `<p class="intro">${s.intro}</p>` : ""}
@@ -454,13 +467,13 @@ function route(){
   /* 상위 항목(#film 등)을 누르면 그 항목만, 이름(주소 없음)을 누르면 전부 */
   const sec = DATA.some(s => s.id === h) ? h : "";
   const from = current, changed = filter !== sec; filter = sec;
-  document.querySelectorAll("#sections section").forEach(el => el.hidden = !!sec && el.id !== sec);
+  document.querySelectorAll("#sections section").forEach(el => el.hidden = sec ? el.id !== sec : el.id !== "latest");
   show("home");
   if (changed && from === "home") { views.home.style.animation = "none"; views.home.offsetWidth; views.home.style.animation = ""; }
   if (from !== "home" && restoreHome && !changed) window.scrollTo(0, homeScroll);   // 작품에서 뒤로 → 보던 자리
   else window.scrollTo(0, 0);
   restoreHome = false;
-  mark(sec || DATA[0].id);
+  mark(sec || "");
 }
 /* 작품 페이지의 '← 항목'은 목록에서 왔으면 뒤로가기(보던 자리로), 아니면 그 항목으로 */
 let cameFromHome = false;
@@ -518,7 +531,7 @@ const io = new IntersectionObserver(es => {
   if (current !== "home" || filter) return;
   es.forEach(en => { if (en.isIntersecting) mark(en.target.id); });
 }, { rootMargin: "-15% 0px -75% 0px" });
-document.querySelectorAll("#sections section").forEach(s => io.observe(s));
+document.querySelectorAll("#sections section:not(#latest)").forEach(s => io.observe(s));
 
 </script>
 </body>
