@@ -17,7 +17,7 @@ const A0 = html.indexOf("<!-- about:start -->"), A1 = html.indexOf("<!-- about:e
 
 /* 작품 칸(라벨) ↔ 필드 */
 const L = { y: "연도", sort: "정렬", tags: "태그", img: "썸네일", d: "한 줄", id: "주소",
-  video: "영상", play: "임베드", fixed: "고정 크기", ratio: "화면 비율", links: "링크", ref: "참고", keepImg: "사진도 보이기" };
+  video: "영상", play: "임베드", fixed: "고정 크기", ratio: "화면 비율", photos: "사진", links: "링크", ref: "참고", keepImg: "사진도 보이기" };
 const BY_LABEL = Object.fromEntries(Object.entries(L).map(([k, v]) => [v, k]));
 
 function loadData() {
@@ -44,7 +44,7 @@ woosungpark.xyz에 나오는 글을 여기서 고친다. 고친 뒤 Claude에게
 **쓰는 법**
 - \`## 항목 이름 {#주소}\` = 상위 항목(Games 등). 아래 \`칸:\` 은 그 항목 작품 페이지에 나오는 칸 순서(끝에 ? = 비어 있으면 숨김).
 - \`### 작품 제목\` 아래 \`- 라벨: 내용\` 한 줄씩. 순서를 바꾸면 그 항목 안 순서도 바뀐다(메인은 날짜순).
-- 정해진 라벨: 연도 · 정렬(메인 정렬용, 화면엔 안 나옴) · 태그(\` | \`로 구분) · 썸네일(images/ 파일 이름) · 한 줄(목록·작품 페이지 설명) · 영상(yt:아이디 / vimeo:아이디, 여러 개면 \`, \`) · 임베드(작품 페이지에서 바로 실행할 주소 — 임베드·영상이 있으면 썸네일 사진은 안 나오는데, \`사진도 보이기: 예\`면 사진을 맨 위에 같이) · 고정 크기(폭, 높이, 아래 바) · 화면 비율(임베드 칸 비율, 예 1024/600 — 게임이 그 비율로 고정돼 레터박스가 생길 때) · 주소(작품 페이지 #주소) · 링크 / 참고(\`이름 | 주소\`, 여러 줄 가능)
+- 정해진 라벨: 연도 · 정렬(메인 정렬용, 화면엔 안 나옴) · 태그(\` | \`로 구분) · 썸네일(images/ 파일 이름) · 한 줄(목록·작품 페이지 설명) · 영상(yt:아이디 / vimeo:아이디, 여러 개면 \`, \`) · 임베드(작품 페이지에서 바로 실행할 주소 — 임베드·영상이 있으면 썸네일 사진은 안 나오는데, \`사진도 보이기: 예\`면 사진을 맨 위에 같이) · 고정 크기(폭, 높이, 아래 바) · 사진(images/gal/ 파일 이름, `, `로 구분, .mp4면 영상 — 작품 페이지에서 좌우로 넘김. 순서 바꾸면 넘기는 순서도 바뀜) · 화면 비율(임베드 칸 비율, 예 1024/600 — 게임이 그 비율로 고정돼 레터박스가 생길 때) · 주소(작품 페이지 #주소) · 링크 / 참고(\`이름 | 주소\`, 여러 줄 가능)
 - 그 밖의 라벨(플레이, 조작, 도구 …)은 작품 페이지 칸 내용. 칸 목록에 없는 라벨은 안 보인다.
 - 작품을 빼려면 그 \`###\` 덩어리를 지우고, 더하려면 같은 모양으로 적는다.
 
@@ -72,6 +72,7 @@ woosungpark.xyz에 나오는 글을 여기서 고친다. 고친 뒤 Claude에게
       if (it.play) line(L.play, it.play);
       if (it.fixed) line(L.fixed, it.fixed.join(", "));
       if (it.ratio) line(L.ratio, it.ratio);
+      if (it.photos) line(L.photos, it.photos.join(", "));
       (it.links || []).forEach(([n, u]) => line(L.links, `${n} | ${u}`));
       (it.ref || []).forEach(([n, u]) => line(L.ref, `${n} | ${u}`));
       if (it.id) line(L.id, it.id);
@@ -114,6 +115,7 @@ function parseNote(md) {
     if (k === "y") it.y = /^\d{4}$/.test(v) ? +v : v;
     else if (k === "video") it.video = v.split(/\s*,\s*/).filter(Boolean);
     else if (k === "keepImg") { if (v && v !== "아니오") it.keepImg = true; }
+    else if (k === "photos") it.photos = v.split(/\s*,\s*/).filter(Boolean);
     else if (k === "fixed") it.fixed = v.split(/\s*,\s*/).map(Number);
     else if (k === "links" || k === "ref") { const i = v.indexOf("|"); (it[k] = it[k] || []).push([v.slice(0, i).trim(), v.slice(i + 1).trim()]); }
     else it[k] = v;
@@ -122,12 +124,12 @@ function parseNote(md) {
 }
 const J = v => JSON.stringify(v);
 function itemJs(it) {
-  const order = ["t", "tags", "y", "sort", "img", "video", "d", "f", "keepImg", "play", "fixed", "ratio", "links", "ref", "id"];
+  const order = ["t", "tags", "y", "sort", "img", "video", "d", "f", "keepImg", "play", "fixed", "ratio", "photos", "links", "ref", "id"];
   const parts = order.filter(k => it[k] != null).map(k => {
     let v = it[k];
     if (k === "f") v = "{ " + Object.entries(v).map(([a, b]) => `${J(a)}:${J(b)}`).join(", ") + " }";
     else if (k === "links" || k === "ref") v = "[" + v.map(([n, u]) => `[${J(n)},${J(u)}]`).join(",") + "]";
-    else if (k === "video" || k === "fixed") v = J(v);
+    else if (k === "video" || k === "fixed" || k === "photos") v = J(v);
     else v = typeof v === "string" ? J(v) : v;
     return `${k}:${v}`;
   });

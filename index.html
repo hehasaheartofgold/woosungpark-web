@@ -117,6 +117,18 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .page .meta{color:var(--dim);margin-bottom:18px}
 .page .hero{aspect-ratio:16/9;max-height:72vh;max-width:1100px;width:100%;border-radius:8px;overflow:hidden;background:#e4e1d7;margin-bottom:18px}
 .page .hero.video{background:#000;max-height:none}
+/* 사진 넘기기: 가로로 한 장씩, 누르면 다음 장 */
+.gal{position:relative;max-width:1100px;margin:0 auto 18px}
+.gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-s{flex:0 0 100%;scroll-snap-align:center;margin:0;display:flex;justify-content:center;align-items:center;height:72vh;padding:16px 0}
+.gal-s img,.gal-s video{max-width:100%;max-height:100%;display:block;border-radius:8px;box-shadow:0 0 22px 4px var(--glow)}
+.gal-s img{cursor:pointer}
+.gal-b{position:absolute;top:50%;transform:translateY(-70%);border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;opacity:.85;box-shadow:0 0 10px rgba(0,0,0,.12)}
+.gal-b:hover{opacity:1;color:var(--accent)}
+.gal-b.prev{left:4px} .gal-b.next{right:4px}
+.gal-n{text-align:center;color:var(--dim);margin-top:2px}
+@media (max-width:700px){ .gal-s{height:60vh} .gal-b{display:none} }
 /* 사진: 칸이 사진 크기에 딱 맞게(여백 없이), 가운데 */
 .page .hero.pic{aspect-ratio:auto;width:fit-content;max-width:100%;max-height:none;margin-left:auto;margin-right:auto;background:none}
 .page .hero.pic img{width:auto;height:auto;max-width:100%;max-height:72vh;object-fit:initial;background:none}
@@ -199,10 +211,10 @@ const DATA = [
   { id:"game", title:"Games",
     fields:["플레이","조작","도구","선보인 곳","덧붙임?"],
     items:[
-    { t:"손톱 뜯는 게임", tags:"Installation | Web | ml5.js", y:2026, sort:"2026.12", img:"nails", d:"손톱 뜯는걸 좋아하는 사람들을 위한 게임", f:{ "플레이":"입을 크게 벌렸다 다물어 손톱 뜯기.", "조작":"카메라로 입 인식 · 푸시 버튼", "도구":"오락기 · 웹 ml5" }, links:[["웹에서 하기","https://hehasaheartofgold.github.io/nails/"]] },
-    { t:"별똥별을 좇는 게임", tags:"Installation | Arduino | Web", y:2026, sort:"2026.12", img:"stargaze", video:["yt:3GA3UxfnahY"], d:"밤하늘의 별똥별을 손으로 따라가기", f:{ "조작":"장갑 센서 (웹: 마우스 왼쪽 버튼을 누르고 있으면 손끝)", "도구":"Godot · 천장 화면" }, links:[["웹에서 하기","https://hehasaheartofgold.github.io/stargaze/"]] },
-    { t:"세상에서 가장 편안한 게임", tags:"Installation | Web", y:2026, sort:"2026.12", img:"sofa", d:"소파가 컨트롤러가 된다면?", f:{ "매체":"Godot · 라즈베리파이", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" }, ratio:"1024/600", links:[["웹에서 하기","https://hehasaheartofgold.github.io/sofa/"]] },
-    { t:"시지프스가 되는 게임", tags:"Installation | Arduino | Web", y:2026, sort:"2026.12", img:"sisyphus", d:"진짜 무게를 들어야 바위가 굴러간다", f:{ "플레이":"진짜 무게를 들어야 바위가 굴러간다.", "조작":"무게(케틀벨) 센서", "도구":"Unity", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026) · hyukoh flea market - losing day with friends (2026, 변주 버전)" }, links:[["웹에서 하기","https://hehasaheartofgold.github.io/sisyphus/"]] },
+    { t:"손톱 뜯는 게임", tags:"Installation | Web | ml5.js", y:2026, sort:"2026.12", img:"nails", d:"손톱 뜯는걸 좋아하는 사람들을 위한 게임", f:{ "플레이":"입을 크게 벌렸다 다물어 손톱 뜯기.", "조작":"카메라로 입 인식 · 푸시 버튼", "도구":"오락기 · 웹 ml5" }, photos:["nails-01","nails-02","nails-03","nails-04","nails-05","nails-06","nails-07","nails-08","nails-09","nails-10","nails-11","nails-12.mp4","nails-13.mp4"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/nails/"]] },
+    { t:"별똥별을 좇는 게임", tags:"Installation | Arduino | Web", y:2026, sort:"2026.12", img:"stargaze", video:["yt:3GA3UxfnahY"], d:"밤하늘의 별똥별을 손으로 따라가기", f:{ "조작":"장갑 센서 (웹: 마우스 왼쪽 버튼을 누르고 있으면 손끝)", "도구":"Godot · 천장 화면" }, photos:["stargaze-01","stargaze-02","stargaze-03","stargaze-04","stargaze-05","stargaze-06","stargaze-07","stargaze-08","stargaze-09.mp4","stargaze-10.mp4"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/stargaze/"]] },
+    { t:"세상에서 가장 편안한 게임", tags:"Installation | Web", y:2026, sort:"2026.12", img:"sofa", d:"소파가 컨트롤러가 된다면?", f:{ "매체":"Godot · 라즈베리파이", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" }, ratio:"1024/600", photos:["sofa-01","sofa-02","sofa-03","sofa-04","sofa-05","sofa-06","sofa-07","sofa-08","sofa-09","sofa-10","sofa-11.mp4","sofa-12.mp4"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/sofa/"]] },
+    { t:"시지프스가 되는 게임", tags:"Installation | Arduino | Web", y:2026, sort:"2026.12", img:"sisyphus", d:"진짜 무게를 들어야 바위가 굴러간다", f:{ "플레이":"진짜 무게를 들어야 바위가 굴러간다.", "조작":"무게(케틀벨) 센서", "도구":"Unity", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026) · hyukoh flea market - losing day with friends (2026, 변주 버전)" }, photos:["sisyphus-01","sisyphus-02","sisyphus-03","sisyphus-04","sisyphus-05","sisyphus-06.mp4","sisyphus-07.mp4","sisyphus-08.mp4"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/sisyphus/"]] },
     { t:"박우성의 대모험", tags:"Web | Atari ST", y:2025, img:"adventure", video:["yt:qFIXHqEC46I"], d:"비자 서류를 GPT로 물리치는 슈터", f:{ "플레이":"비자 서류를 GPT로 물리치는 슈팅 게임.", "조작":"← → 이동 · Space 공격·확인 (게임 화면을 한 번 클릭하면 소리 켜짐)", "도구":"C · Atari 1040ST" }, play:"https://hehasaheartofgold.github.io/adventure/play.html", links:[["웹 버전 페이지","https://hehasaheartofgold.github.io/adventure/"]] },
     { t:"Take Your Seat", tags:"Web", y:2025, img:"takeyourseat", d:"왼손잡이의 식당 자리 찾기 3D 플랫포머", f:{ "플레이":"왼손잡이가 식당에서 편한 자리를 찾아가는 3D 플랫포머.", "도구":"Godot · Blender", "선보인 곳":"하자센터 디지털 작업장 〈메타포 정원〉 (2025)" }, links:[["웹에서 하기","https://hehasaheartofgold.github.io/take-your-seat/"],["itch.io","https://9499pp.itch.io/take-your-seat"]] },
     { t:"Woosung World", tags:"VR", y:2025, video:["yt:qMZxZnUaW84"], d:"크기가 뒤섞인 사물로 만든 VR 플랫포머", f:{ "플레이":"크기가 뒤섞인 사물들 사이를 건너는 VR 플랫포머.", "조작":"VR 컨트롤러", "도구":"Unity · Oculus Quest" } },
@@ -225,23 +237,23 @@ const DATA = [
   { id:"vj", title:"VJ",
     fields:["날짜","맡은 일","시스템","내용"],
     items:[
-    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"TouchDesigner 실시간 비주얼 → Resolume Arena → LED", f:{ "날짜":"2026.10.10", "맡은 일":"실시간 비주얼 · VJ", "시스템":"TouchDesigner → Resolume Arena → LED", "내용":"playcollective 공연 무대 비주얼" }, keepImg:true },
+    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"TouchDesigner 실시간 비주얼 → Resolume Arena → LED", f:{ "날짜":"2026.10.10", "맡은 일":"실시간 비주얼 · VJ", "시스템":"TouchDesigner → Resolume Arena → LED", "내용":"playcollective 공연 무대 비주얼" }, keepImg:true, photos:["bigstage-01","bigstage-02","bigstage-03"] },
     { t:"산으로 간 명태", tags:"Performance | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], d:"음악극 배경 영상 제작 · VJ. 2024 강원 동계청소년올림픽 대표 공연", f:{ "날짜":"2022", "맡은 일":"배경 영상 제작 · VJ", "내용":"음악극 무대 배경 영상. 2024 강원 동계청소년올림픽 대표 공연" }, links:[["기사","https://www.kado.net/news/articleView.html?idxno=1153119"]] },
     { t:"동해랑", tags:"Performance | VJ", y:2022, img:"donghaerang", d:"연극 무대 영상 제작 · VJ", f:{ "날짜":"2022", "맡은 일":"무대 영상 제작 · VJ", "내용":"연극 무대 영상" } },
   ]},
   { id:"exhibition", title:"Exhibitions",
     fields:["기간","곳","출품작"],
     items:[
-    { t:"파티파티: 아마 가능할 거야 Probably Possible", y:"2026.12.19–25", img:"patipati", video:["ig:DhW3DJvSqQA"], d:"파주타이포그라피배곳(PaTI) 졸업을 앞둔 배우미 열일곱 명의 전시. 개인 공간 〈박우성의 대모험〉", f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", "출품작":"개인 공간 〈박우성의 대모험〉(뜨인돌) — 박우성의 손톱뜯기, 별똥별을 좇는 게임, 세상에서 가장 편안한 게임, 시지프스가 되는 게임, 박우성의 비밀. 6일 동안 상주하며 시연" }, keepImg:true, play:"https://elemenopp.com/", links:[["전시 웹사이트 (elemenopp.com)","https://elemenopp.com/"]] },
-    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"playcollective 공연 무대의 실시간 비주얼(VJ)", f:{ "기간":"2026.10.10", "출품작":"playcollective 공연 VJ — TouchDesigner 실시간 비주얼 → Resolume Arena → LED" }, keepImg:true },
-    { t:"hyukoh flea market - losing day with friends", tags:"Installation | Arduino", y:"2026.10.09", img:"hyukoh", d:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스", f:{ "기간":"2026.10.09 (금) 오후 1–6시", "곳":"d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)", "출품작":"시지프스가 되는 게임 변주 게임 부스" } },
-    { t:"파파마파: 토마토 니코틴", tags:"Installation | Web", y:"2026.07.10", img:"tomato", d:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉", f:{ "기간":"2026.07.10 (금) 오후 6시 문 엶", "곳":"서울 마포구 와우산로17길 19-9 지하1층", "출품작":"〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버)" } },
-    { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, sort:"2026.05", img:"factory2", d:"팩토리2 파사드 해체 과정의 영상 기록", f:{ "기간":"2026", "곳":"팩토리2 (서울 서촌)", "출품작":"파사드 해체 과정 영상 기록 — 《움직이는 집 The House in Motion》" } },
+    { t:"파티파티: 아마 가능할 거야 Probably Possible", y:"2026.12.19–25", img:"patipati", video:["ig:DhW3DJvSqQA"], d:"파주타이포그라피배곳(PaTI) 졸업을 앞둔 배우미 열일곱 명의 전시. 개인 공간 〈박우성의 대모험〉", f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", "출품작":"개인 공간 〈박우성의 대모험〉(뜨인돌) — 박우성의 손톱뜯기, 별똥별을 좇는 게임, 세상에서 가장 편안한 게임, 시지프스가 되는 게임, 박우성의 비밀. 6일 동안 상주하며 시연" }, keepImg:true, play:"https://elemenopp.com/", photos:["patipati-01","patipati-02","patipati-03","patipati-04","patipati-05","patipati-06"], links:[["전시 웹사이트 (elemenopp.com)","https://elemenopp.com/"]] },
+    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"playcollective 공연 무대의 실시간 비주얼(VJ)", f:{ "기간":"2026.10.10", "출품작":"playcollective 공연 VJ — TouchDesigner 실시간 비주얼 → Resolume Arena → LED" }, keepImg:true, photos:["bigstage-01","bigstage-02","bigstage-03"] },
+    { t:"hyukoh flea market - losing day with friends", tags:"Installation | Arduino", y:"2026.10.09", img:"hyukoh", d:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스", f:{ "기간":"2026.10.09 (금) 오후 1–6시", "곳":"d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)", "출품작":"시지프스가 되는 게임 변주 게임 부스" }, photos:["hyukoh-01","hyukoh-02","hyukoh-03","hyukoh-04","hyukoh-05"] },
+    { t:"파파마파: 토마토 니코틴", tags:"Installation | Web", y:"2026.07.10", img:"tomato", d:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉", f:{ "기간":"2026.07.10 (금) 오후 6시 문 엶", "곳":"서울 마포구 와우산로17길 19-9 지하1층", "출품작":"〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버)" }, photos:["tomato-01","tomato-02","tomato-03","tomato-04","tomato-05","tomato-06","tomato-07","tomato-08.mp4"] },
+    { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, sort:"2026.05", img:"factory2", d:"팩토리2 파사드 해체 과정의 영상 기록", f:{ "기간":"2026", "곳":"팩토리2 (서울 서촌)", "출품작":"파사드 해체 과정 영상 기록 — 《움직이는 집 The House in Motion》" }, photos:["factory2-01","factory2-02","factory2-03","factory2-04","factory2-05","factory2-06","factory2-07","factory2-08"] },
   ]},
   { id:"video", title:"Video",
     fields:["종류","맡은 일","내용","도구","함께"],
     items:[
-    { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, sort:"2026.05", img:"factory2", d:"17년 동안 팩토리2의 얼굴이던 파사드를 떼어 내는 과정의 영상 기록", f:{ "종류":"영상 기록", "맡은 일":"파사드 해체 과정 사진·영상 기록, 편집", "내용":"서촌 팩토리2 외관을 2009년부터 덮고 있던 Randi & Katrine의 《머릿속의 집 The House in Your Head》(2009–2026). 약 600장의 나무 슁글 패널을 떼어 내 기록하고 오브제로 다시 만드는 프로젝트 《움직이는 집 The House in Motion》의 첫 단계, 해체 과정을 기록했다.", "도구":"After Effects", "함께":"Factory2(홍보라) · 건축가 임태병 · PaTI 노준현, 문율, 최테오 · Randi & Katrine" } },
+    { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, sort:"2026.05", img:"factory2", d:"17년 동안 팩토리2의 얼굴이던 파사드를 떼어 내는 과정의 영상 기록", f:{ "종류":"영상 기록", "맡은 일":"파사드 해체 과정 사진·영상 기록, 편집", "내용":"서촌 팩토리2 외관을 2009년부터 덮고 있던 Randi & Katrine의 《머릿속의 집 The House in Your Head》(2009–2026). 약 600장의 나무 슁글 패널을 떼어 내 기록하고 오브제로 다시 만드는 프로젝트 《움직이는 집 The House in Motion》의 첫 단계, 해체 과정을 기록했다.", "도구":"After Effects", "함께":"Factory2(홍보라) · 건축가 임태병 · PaTI 노준현, 문율, 최테오 · Randi & Katrine" }, photos:["factory2-01","factory2-02","factory2-03","factory2-04","factory2-05","factory2-06","factory2-07","factory2-08"] },
     { t:"도깨비", tags:"Animation | Blender", y:2025, img:"dokebi", video:["vimeo:1127128008"], d:"3D 애니메이션 1분 19초", f:{ "종류":"3D 애니메이션 · 1분 19초", "맡은 일":"제작", "도구":"Blender", "함께":"ESAD Orléans" } },
     { t:"2200 in the air", tags:"VR | Animation | Quill", y:2024, img:"2200", video:["vimeo:1127240429"], d:"파주↔홍대 2200번 버스 위의 생각을 그린 VR 애니메이션", f:{ "종류":"VR 애니메이션", "맡은 일":"제작", "내용":"파주와 홍대를 오가는 2200번 버스 위에서 떠오르는 생각들", "도구":"Quill" }, links:[["유튜브","https://youtu.be/J65vj0h41rI"]] },
     { t:"O! No! No!", tags:"Music | Performance | Editing", y:2024, img:"ononono", video:["vimeo:1127150153"], d:"밴드 Onono 연말 공연 라이브 영상 (〈Mouse〉 커버)", f:{ "종류":"라이브 영상", "맡은 일":"편집", "내용":"밴드 Onono 연말 공연 〈O! No! No!〉 중 〈Mouse〉 커버", "함께":"촬영 류호철, 임산" } },
@@ -263,9 +275,9 @@ const DATA = [
   { id:"teaching", title:"Teaching",
     fields:["시기","곳","대상","내용"],
     items:[
-    { t:"크리에이터's 큐브 어린이 영상 제작 워크숍", tags:"Video | Kids", y:2024, img:"ws-mebong", d:"시립음악센터 × 양천구 매봉초 · 콘티부터 촬영, 상영회까지", f:{ "시기":"2024", "곳":"시립음악센터 × 양천구 매봉초", "대상":"어린이", "내용":"영상 제작 워크숍 — 콘티부터 촬영, 상영회까지" } },
-    { t:"음악을 다큐로 받네 청소년 영상 제작 워크숍", tags:"Video | Youth", y:2024, img:"ws-mv", d:"시립음악센터", f:{ "시기":"2024", "곳":"시립음악센터", "대상":"청소년", "내용":"음악을 주제로 한 다큐 영상 제작 워크숍" } },
-    { t:"모두 다 크리에이터 청소년 영상 제작 워크숍", tags:"Video | Youth", y:2023, img:"ws-creator", d:"시립음악센터", f:{ "시기":"2023", "곳":"시립음악센터", "대상":"청소년", "내용":"영상 제작 워크숍" } },
+    { t:"크리에이터's 큐브 어린이 영상 제작 워크숍", tags:"Video | Kids", y:2024, img:"ws-mebong", d:"시립음악센터 × 양천구 매봉초 · 콘티부터 촬영, 상영회까지", f:{ "시기":"2024", "곳":"시립음악센터 × 양천구 매봉초", "대상":"어린이", "내용":"영상 제작 워크숍 — 콘티부터 촬영, 상영회까지" }, photos:["ws-mebong-01","ws-mebong-02"] },
+    { t:"음악을 다큐로 받네 청소년 영상 제작 워크숍", tags:"Video | Youth", y:2024, img:"ws-mv", d:"시립음악센터", f:{ "시기":"2024", "곳":"시립음악센터", "대상":"청소년", "내용":"음악을 주제로 한 다큐 영상 제작 워크숍" }, photos:["ws-mv-01","ws-mv-02"] },
+    { t:"모두 다 크리에이터 청소년 영상 제작 워크숍", tags:"Video | Youth", y:2023, img:"ws-creator", d:"시립음악센터", f:{ "시기":"2023", "곳":"시립음악센터", "대상":"청소년", "내용":"영상 제작 워크숍" }, photos:["ws-creator-01","ws-creator-02"] },
   ]},
 ];
 
@@ -350,9 +362,21 @@ function renderWork(it){
   const rt = !fx && it.ratio ? `" style="aspect-ratio:${it.ratio};width:min(100%,calc(80vh * ${it.ratio.split("/")[0] / it.ratio.split("/")[1]}))` : "";
   const game = play ? `<div class="hero game${fx}${rt}"><iframe src="${play[1]}" title="${esc(it.t)} 플레이" allow="camera; microphone; fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>` : "";
   const pic = it.img ? `<div class="hero pic"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : "";
-  const hero = game ? (it.keepImg ? pic : "") + game + (it.video || []).map(embed).join("")
-    : it.video ? (it.keepImg ? pic : "") + it.video.map(embed).join("")
-    : it.img ? pic : `<div class="hero"></div>`;
+  /* photos: 작품 사진·짧은 영상(images/gal/) → 좌우로 넘기는 칸. 사진만 있는 작품은 썸네일을 첫 장으로 */
+  const onlyPic = !game && !it.video;
+  const slides = [...(onlyPic && it.img && it.photos ? ["../" + it.img] : []), ...(it.photos || [])];
+  const gal = slides.length ? `<div class="gal">
+      <div class="gal-track">${slides.map((f, i) => {
+        const src = "images/gal/" + f, vid = /\.mp4$/i.test(f);
+        return `<figure class="gal-s">${vid
+          ? `<video src="${src}" poster="${src.replace(/\.mp4$/i, ".jpg")}" controls playsinline preload="none"></video>`
+          : `<img src="${src.replace(/(\.jpe?g)?$/i, ".jpg")}" alt="${esc(it.t)} 사진 ${i + 1}"${i ? ' loading="lazy"' : ""}>`}</figure>`;
+      }).join("")}</div>
+      ${slides.length > 1 ? `<button class="gal-b prev" aria-label="이전 사진">←</button><button class="gal-b next" aria-label="다음 사진">→</button><div class="gal-n mono"><span>1</span> / ${slides.length}</div>` : ""}
+    </div>` : "";
+  const hero = game ? (it.keepImg ? pic : "") + game + (it.video || []).map(embed).join("") + gal
+    : it.video ? (it.keepImg ? pic : "") + it.video.map(embed).join("") + gal
+    : gal || (it.img ? pic : `<div class="hero"></div>`);
   const all = [...(it.links || []), ...(it.ref || [])];
   const links = all.length ? `<ul class="go">${all.map(([n,u]) =>
       `<li><a href="${u}" target="_blank" rel="noopener">${n === "웹에서 하기" ? "새 창에서 하기" : n}</a></li>`).join("")}</ul>` : "";
@@ -431,6 +455,34 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-back]") && cameFromHome) { e.preventDefault(); restoreHome = true; history.back(); }
 });
 window.addEventListener("popstate", () => { if (current === "work") restoreHome = true; });
+/* 사진 넘기기 동작 */
+const galGo = (g, d) => {
+  const t = g.querySelector(".gal-track"), n = t.children.length;
+  let i = Math.round(t.scrollLeft / t.clientWidth) + d;
+  if (i < 0) i = n - 1; if (i >= n) i = 0;
+  t.scrollTo({ left: i * t.clientWidth });
+  const c = g.querySelector(".gal-n span"); if (c) c.textContent = i + 1;
+  t.querySelectorAll("video").forEach(v => v.pause());
+};
+document.addEventListener("click", e => {
+  const g = e.target.closest && e.target.closest(".gal"); if (!g) return;
+  if (e.target.closest(".gal-b")) galGo(g, e.target.closest(".prev") ? -1 : 1);
+  else if (e.target.tagName === "IMG") {
+    const r = e.target.getBoundingClientRect();
+    galGo(g, e.clientX < r.left + r.width / 3 ? -1 : 1);   // 사진 왼쪽 1/3 누르면 이전, 나머지는 다음
+  }
+});
+document.addEventListener("scroll", e => {
+  const t = e.target; if (!t.classList || !t.classList.contains("gal-track")) return;
+  const i = Math.round(t.scrollLeft / t.clientWidth), c = t.parentNode.querySelector(".gal-n span");
+  if (c) c.textContent = i + 1;
+  [...t.querySelectorAll("video")].forEach((v, k) => { if (v.closest(".gal-s") !== t.children[i]) v.pause(); });
+}, true);
+document.addEventListener("keydown", e => {
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !views.work.hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+    const g = work.querySelector(".gal"); if (g) { e.preventDefault(); galGo(g, e.key === "ArrowLeft" ? -1 : 1); }
+  }
+});
 document.addEventListener("keydown", e => {
   const tg = e.target.closest && e.target.closest("[data-tag]");
   if (tg && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); location.hash = "tag/" + tg.dataset.tag; }
