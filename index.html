@@ -219,7 +219,7 @@ const DATA = [
   { id:"vj", title:"VJ",
     fields:["날짜","맡은 일","시스템","내용"],
     items:[
-    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", d:"TouchDesigner 실시간 비주얼 → Resolume Arena → LED", f:{ "날짜":"2026.10.10", "맡은 일":"실시간 비주얼 · VJ", "시스템":"TouchDesigner → Resolume Arena → LED", "내용":"playcollective 공연 무대 비주얼" } },
+    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"TouchDesigner 실시간 비주얼 → Resolume Arena → LED", f:{ "날짜":"2026.10.10", "맡은 일":"실시간 비주얼 · VJ", "시스템":"TouchDesigner → Resolume Arena → LED", "내용":"playcollective 공연 무대 비주얼" }, keepImg:true },
     { t:"산으로 간 명태", tags:"Performance | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], d:"음악극 배경 영상 제작 · VJ. 2024 강원 동계청소년올림픽 대표 공연", f:{ "날짜":"2022", "맡은 일":"배경 영상 제작 · VJ", "내용":"음악극 무대 배경 영상. 2024 강원 동계청소년올림픽 대표 공연" }, links:[["기사","https://www.kado.net/news/articleView.html?idxno=1153119"]] },
     { t:"동해랑", tags:"Performance | VJ", y:2022, img:"donghaerang", d:"연극 무대 영상 제작 · VJ", f:{ "날짜":"2022", "맡은 일":"무대 영상 제작 · VJ", "내용":"연극 무대 영상" } },
   ]},
@@ -227,7 +227,7 @@ const DATA = [
     fields:["기간","곳","출품작"],
     items:[
     { t:"파티파티: 아마 가능할 거야 Probably Possible", y:"2026.12.19–25", img:"patipati", video:["ig:DhW3DJvSqQA"], d:"파주타이포그라피배곳(PaTI) 졸업을 앞둔 배우미 열일곱 명의 전시. 개인 공간 〈박우성의 대모험〉", f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", "출품작":"개인 공간 〈박우성의 대모험〉(뜨인돌) — 박우성의 손톱뜯기, 별똥별을 좇는 게임, 세상에서 가장 편안한 게임, 시지프스가 되는 게임, 박우성의 비밀. 6일 동안 상주하며 시연" }, keepImg:true, play:"https://elemenopp.com/", links:[["전시 웹사이트 (elemenopp.com)","https://elemenopp.com/"]] },
-    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", d:"playcollective 공연 무대의 실시간 비주얼(VJ)", f:{ "기간":"2026.10.10", "출품작":"playcollective 공연 VJ — TouchDesigner 실시간 비주얼 → Resolume Arena → LED" } },
+    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"playcollective 공연 무대의 실시간 비주얼(VJ)", f:{ "기간":"2026.10.10", "출품작":"playcollective 공연 VJ — TouchDesigner 실시간 비주얼 → Resolume Arena → LED" }, keepImg:true },
     { t:"hyukoh flea market - losing day with friends", tags:"Installation | Arduino", y:"2026.10.09", img:"hyukoh", d:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스", f:{ "기간":"2026.10.09 (금) 오후 1–6시", "곳":"d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)", "출품작":"시지프스가 되는 게임 변주 게임 부스" } },
     { t:"파파마파: 토마토 니코틴", tags:"Installation | Web", y:"2026.07.10", img:"tomato", d:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉", f:{ "기간":"2026.07.10 (금) 오후 6시 문 엶", "곳":"서울 마포구 와우산로17길 19-9 지하1층", "출품작":"〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버)" } },
     { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, sort:"2026.05", img:"factory2", d:"팩토리2 파사드 해체 과정의 영상 기록", f:{ "기간":"2026", "곳":"팩토리2 (서울 서촌)", "출품작":"파사드 해체 과정 영상 기록 — 《움직이는 집 The House in Motion》" } },
@@ -343,7 +343,7 @@ function renderWork(it){
   const game = play ? `<div class="hero game${fx}"><iframe src="${play[1]}" title="${esc(it.t)} 플레이" allow="camera; microphone; fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>` : "";
   const pic = it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : "";
   const hero = game ? (it.keepImg ? pic : "") + game + (it.video || []).map(embed).join("")
-    : it.video ? it.video.map(embed).join("")
+    : it.video ? (it.keepImg ? pic : "") + it.video.map(embed).join("")
     : it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : `<div class="hero"></div>`;
   const all = [...(it.links || []), ...(it.ref || [])];
   const links = all.length ? `<ul class="go">${all.map(([n,u]) =>
