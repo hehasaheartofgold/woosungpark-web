@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>박우성 Woosung Park</title>
+<!-- woosungpark.xyz는 원래 게임 사이트(hehasaheartofgold.github.io) 주소였음 (2027-01-01 포트폴리오로 옮김).
+     여기 없는 주소(/nails/ 등 예전 게임 주소)는 게임 사이트의 같은 주소로 보냄. -->
+<script>
+  var G = "https://hehasaheartofgold.github.io";
+  location.replace(G + location.pathname + location.search + location.hash);
+</script>
+<style>body{font-family:-apple-system,sans-serif;padding:40px;line-height:1.6}</style>
+</head>
+<body>
+  <p>주소가 옮겨졌어요 → <a id="go" href="https://hehasaheartofgold.github.io/">hehasaheartofgold.github.io</a></p>
+  <p><a href="/">박우성 포트폴리오</a></p>
+  <script>document.getElementById("go").href = G + location.pathname + location.search + location.hash;</script>
+</body>
+</html>
