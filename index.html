@@ -339,6 +339,7 @@ nav.innerHTML = [`<a href="#about" data-id="about">about</a>`, ...DATA.map(s => 
 /* 태그: 누르면 #tag/태그 — 같은 태그 작품만 모아 봄 */
 const tagList = t => (t || "").split("|").map(x => x.trim()).filter(Boolean);
 const pills = t => t ? `<div class="tags mono">${tagList(t).map(x => `<span data-tag="${x}" role="link" tabindex="0">${x}</span>`).join("")}</div>` : "";
+const yearOnly = y => String(y ?? "").replace(/^(\d{4})\.\d.*$/, "$1");   // 카드엔 연도만 (2026.10.10 → 2026), 작품 페이지엔 전체
 function card(it){
   const img = it.img
     ? `<div class="thumb"><img src="images/${it.img}.jpg" alt="${esc(it.t)}" loading="lazy"></div>`
@@ -348,7 +349,7 @@ function card(it){
   return `<a class="card" href="#${it._id}">
     ${img}
     <div class="txt">
-      <h3>${esc(it.t)} <span class="y">(${esc(it.y)})</span></h3>
+      <h3>${esc(it.t)} <span class="y">(${yearOnly(it.y)})</span></h3>
       ${pills(it.tags)}
     </div>
   </a>`;
