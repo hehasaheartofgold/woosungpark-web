@@ -111,6 +111,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .page .meta{color:var(--dim);margin-bottom:18px}
 .page .hero{aspect-ratio:16/9;max-height:72vh;max-width:1100px;width:100%;border-radius:8px;overflow:hidden;background:#e4e1d7;margin-bottom:18px}
 .page .hero.video{background:#000;max-height:none}
+.page .hero.ig{background:#fff;aspect-ratio:400/740;width:min(100%,400px);margin-left:auto;margin-right:auto}
 .page .hero iframe{width:100%;height:100%;border:0;display:block}
 /* 게임은 전체화면일 때와 같은 비율(이 화면의 가로:세로)로, 크기만 줄여서 */
 .page .hero.game{background:#000;aspect-ratio:var(--scr,16/9);max-height:none;width:min(100%,calc(80vh * var(--scr,1.78)));margin-left:auto;margin-right:auto}
@@ -225,7 +226,7 @@ const DATA = [
   { id:"exhibition", title:"Exhibitions",
     fields:["기간","곳","출품작"],
     items:[
-    { t:"파티파티: 아마 가능할 거야 Probably Possible", y:"2026.12.19–25", img:"patipati", d:"파주타이포그라피배곳(PaTI) 졸업을 앞둔 배우미 열일곱 명의 전시. 개인 공간 〈박우성의 대모험〉", f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", "출품작":"개인 공간 〈박우성의 대모험〉(뜨인돌) — 박우성의 손톱뜯기, 별똥별을 좇는 게임, 세상에서 가장 편안한 게임, 시지프스가 되는 게임, 박우성의 비밀. 6일 동안 상주하며 시연" }, play:"https://elemenopp.com/", links:[["전시 웹사이트 (elemenopp.com)","https://elemenopp.com/"]] },
+    { t:"파티파티: 아마 가능할 거야 Probably Possible", y:"2026.12.19–25", img:"patipati", video:["ig:DhW3DJvSqQA"], d:"파주타이포그라피배곳(PaTI) 졸업을 앞둔 배우미 열일곱 명의 전시. 개인 공간 〈박우성의 대모험〉", f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", "출품작":"개인 공간 〈박우성의 대모험〉(뜨인돌) — 박우성의 손톱뜯기, 별똥별을 좇는 게임, 세상에서 가장 편안한 게임, 시지프스가 되는 게임, 박우성의 비밀. 6일 동안 상주하며 시연" }, keepImg:true, play:"https://elemenopp.com/", links:[["전시 웹사이트 (elemenopp.com)","https://elemenopp.com/"]] },
     { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", d:"playcollective 공연 무대의 실시간 비주얼(VJ)", f:{ "기간":"2026.10.10", "출품작":"playcollective 공연 VJ — TouchDesigner 실시간 비주얼 → Resolume Arena → LED" } },
     { t:"hyukoh flea market - losing day with friends", tags:"Installation | Arduino", y:"2026.10.09", img:"hyukoh", d:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스", f:{ "기간":"2026.10.09 (금) 오후 1–6시", "곳":"d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)", "출품작":"시지프스가 되는 게임 변주 게임 부스" } },
     { t:"파파마파: 토마토 니코틴", tags:"Installation | Web", y:"2026.07.10", img:"tomato", d:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉", f:{ "기간":"2026.07.10 (금) 오후 6시 문 엶", "곳":"서울 마포구 와우산로17길 19-9 지하1층", "출품작":"〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버)" } },
@@ -332,6 +333,7 @@ const topH = () => document.querySelector(".top").offsetHeight;
 function renderWork(it){
   const embed = v => {
     const [kind, id] = v.split(":");
+    if (kind === "ig") return `<div class="hero video ig"><iframe src="https://www.instagram.com/reel/${id}/embed" title="${esc(it.t)} 인스타그램" allow="autoplay; fullscreen; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`;   // 인스타 릴스: 세로
     const src = kind === "yt" ? `https://www.youtube-nocookie.com/embed/${id}` : `https://player.vimeo.com/video/${id}?badge=0&byline=0&title=0`;
     return `<div class="hero video"><iframe src="${src}" title="${esc(it.t)} 영상" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`;
   };
@@ -339,7 +341,8 @@ function renderWork(it){
   /* fixed:[폭,높이] = 게임이 그 크기로 고정된 경우(itch Unity 등) → 그 크기로 띄우고 통째로 축소 */
   const fx = it.fixed ? ` fixed" style="aspect-ratio:${it.fixed[0]}/${it.fixed[1]};width:min(100%,calc(80vh * ${it.fixed[0] / it.fixed[1]}))" data-fw="${it.fixed[0]}" data-fh="${it.fixed[1]}" data-fpad="${it.fixed[2] || 0}` : "";
   const game = play ? `<div class="hero game${fx}"><iframe src="${play[1]}" title="${esc(it.t)} 플레이" allow="camera; microphone; fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>` : "";
-  const hero = game ? game + (it.video || []).map(embed).join("")
+  const pic = it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : "";
+  const hero = game ? (it.keepImg ? pic : "") + game + (it.video || []).map(embed).join("")
     : it.video ? it.video.map(embed).join("")
     : it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : `<div class="hero"></div>`;
   const all = [...(it.links || []), ...(it.ref || [])];
