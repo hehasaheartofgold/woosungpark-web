@@ -27,13 +27,15 @@
 }
 /* 폰트 — GPZ 비디오테잎 쾌청(Gapazi, 굵기 하나·한글 2,780자). 없는 글자는 Pretendard로 */
 @font-face{font-family:"GPZ Videotape";src:local("GPZ Videotape Clean"),local("GPZ-Videotape-Clean"),url("fonts/GPZ-Videotape-Clean.otf") format("opentype");font-weight:400;font-display:swap}
-/* 조선굵은명조(조선일보) — 사이트에 쓰는 글자 + 한글 2,350자만 남긴 WOFF2. 되돌리려면 body 맨 앞을 "GPZ Videotape"로 */
+/* 조선굵은명조(조선일보) — 사이트에 쓰는 글자 + 한글 2,350자만 남긴 WOFF2. 지금은 DOS명조 사용. 바꾸려면 body 맨 앞을 "Chosun Km"/"GPZ Videotape"로 */
+/* DOS명조(이담허) — 같은 방식 서브셋 */
+@font-face{font-family:"DOS Myungjo";src:local("DOSMyungjo"),url("fonts/DOSMyungjo-subset.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Chosun Km";src:local("ChosunKm"),url("fonts/ChosunKm-subset.woff2") format("woff2");font-weight:400;font-display:swap}
 *{box-sizing:border-box}
 html{scroll-padding-top:70px}
 body{
   margin:0;background:var(--bg);color:var(--fg);
-  font-family:"Chosun Km","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:400;font-synthesis:none;
+  font-family:"DOS Myungjo","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:400;font-synthesis:none;
   font-size:13.5px;line-height:1.45;letter-spacing:.01em;
 }
 h1,h2,h3,b,strong,.top{font-weight:400}
