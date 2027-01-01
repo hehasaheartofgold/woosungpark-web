@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>박우성 Woosung Park</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<meta name="description" content="박우성 — 일상의 사소한 행동을 게임으로 만든다. 영화, 영상, 게임, 인터랙티브 미디어, VJ.">
+<style>
+:root{
+  --bg:#FFFFFF;
+  --fg:#111;
+  --dim:#7a776f;
+  --line:#111;
+  --hover:#FFE1F0;
+  --accent:#FF5A1F;
+  --gap:14px;
+}
+/* 폰트 — GPZ 비디오테잎 쾌청(Gapazi, 굵기 하나·한글 2,780자). 없는 글자는 Pretendard로 */
+@font-face{font-family:"GPZ Videotape";src:local("GPZ Videotape Clean"),local("GPZ-Videotape-Clean"),url("fonts/GPZ-Videotape-Clean.otf") format("opentype");font-weight:400;font-display:swap}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:"GPZ Videotape","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:400;font-synthesis:none;
+  font-size:13.5px;line-height:1.45;letter-spacing:.01em;
+}
+h1,h2,h3,b,strong,.top{font-weight:400}
+a{color:inherit}
+a:hover{color:var(--accent)}
+.mono{font-size:10.8px;letter-spacing:0}
+
+/* 한 단 — 위쪽에 이름 + 쉼표 메뉴, 아래는 페이지가 바뀜 */
+main{padding:0 22px 80px;min-width:0}
+.view[hidden]{display:none}
+.view{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 위쪽 이름 + 쉼표 메뉴 */
+.top{
+  position:sticky;top:0;z-index:5;background:var(--bg);
+  margin:0 -22px;padding:12px 22px 10px;border-bottom:1px solid var(--line);
+  font-size:22.7px;font-weight:400;line-height:1.25;
+}
+.top .name{text-decoration:none;margin-right:.5em}
+nav{display:inline}
+nav a{text-decoration:none}
+nav .sep{display:inline-block;width:1.5px;height:.95em;background:var(--fg);vertical-align:-.1em;margin:0 .55em}
+nav a.on{color:var(--accent)}
+
+/* about */
+#about{padding-top:34px;max-width:44em;font-size:14.4px}
+#about h1{font-size:27px;margin:0 0 18px;line-height:1.1}
+#about h1 span{display:block;font-size:14.4px;font-weight:400;color:var(--dim);margin-top:6px}
+.about p{margin:0 0 .9em}
+.facts{margin:24px 0;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:7.5em 1fr;gap:18px;padding:4px 0}
+.facts li b{font-weight:normal;color:var(--dim)}
+.links{margin:0;padding:0;list-style:none}
+.links li::before{content:"→ "}
+
+/* 항목 */
+section{padding-top:34px}
+section[hidden]{display:none}
+h2{margin:0 0 14px;font-size:22.7px;font-weight:400;display:flex;align-items:baseline;gap:8px}
+h2 .steps{font-family:ui-monospace,Menlo,monospace;font-size:9.9px;letter-spacing:-1px}
+h2 .n{font-weight:normal;color:var(--dim)}
+.intro{margin:-6px 0 14px;color:var(--dim);max-width:46em}
+
+/* 카드 — ojack.xyz에서 빌린 것 세 가지: ① 사진 옆에 글(사진은 원래 비율 그대로라 크기가 들쭉날쭉)
+   ② 사진 둘레에 색 번짐(glow) ③ 카테고리를 테두리 알약으로. 나머지(흰 바탕·메뉴·글꼴)는 그대로 */
+:root{--glow:rgba(255,90,31,.38)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(600px,1fr));gap:51px 50px;padding-top:6px}
+.card{
+  display:flex;align-items:center;gap:27px;cursor:pointer;
+  text-decoration:none;color:inherit;padding:6px;border-radius:10px;
+}
+.card:hover{color:inherit}
+.thumb{flex:none;display:flex}
+.thumb img{--k:1;height:calc(var(--th,240px)*var(--k));width:calc(var(--tw,auto)*var(--k));max-width:none;object-fit:cover;display:block;
+  box-shadow:0 0 14px 2px var(--glow);transition:box-shadow .2s,transform .2s}
+.thumb.empty{width:240px;height:180px;background:#eeece6;border-radius:2px}
+.card:hover .thumb img{box-shadow:0 0 26px 6px var(--glow);transform:translateY(-2px)}
+.card:hover .thumb.empty{box-shadow:0 0 18px 3px var(--glow)}
+.card .txt{min-width:0;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:25.2px;line-height:1.2;word-break:keep-all}
+.card .tags{font-size:16.2px;gap:7px 8px;max-width:17em}
+.card .tags span{text-decoration-thickness:2px}
+.card:hover h3{color:var(--accent)}
+.card h3 .y,.page h2 .y{font-weight:400;color:var(--dim);font-size:.8em}
+.tags{display:flex;flex-wrap:wrap;gap:5px 6px}
+.tags span{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;line-height:1.5;white-space:nowrap}
+@media (max-width:700px){ .cards{grid-template-columns:1fr} .thumb img{--k:.72} .thumb.empty{width:180px;height:135px} .card h3{font-size:19.8px} .card .tags{font-size:12.6px} }
+
+/* 작품 페이지 — 카드를 누르면 페이지가 바뀜 (주소 #작품) */
+.page{padding-top:22px}
+.page .back{font-size:21.6px;display:inline-block;margin-bottom:14px;color:var(--dim);text-decoration:none}
+.page .back:hover{color:var(--accent)}
+.page .cat{color:var(--dim);margin-bottom:10px}
+.page h2{font-size:43.2px;margin:0 0 18px;display:block}
+.page .meta{color:var(--dim);margin-bottom:18px}
+.page .hero{aspect-ratio:16/9;max-height:72vh;max-width:1100px;width:100%;border-radius:8px;overflow:hidden;background:#e4e1d7;margin-bottom:18px}
+.page .hero.video{background:#000;max-height:none}
+.page .hero iframe{width:100%;height:100%;border:0;display:block}
+.page .hero img{width:100%;height:100%;object-fit:contain;display:block;background:#e4e1d7}
+.page .body{max-width:44em;font-size:23px}
+.page .body p{margin:0 0 .9em}
+.page .tags{margin:6px 0 16px;font-size:17.3px}
+.page .hero img{box-shadow:none}
+.page .hero{box-shadow:0 0 22px 4px var(--glow)}
+.page .info{display:grid;grid-template-columns:7.5em 1fr;gap:10px 18px;margin:0 0 20px}
+.page .info dt{color:var(--dim)}
+.page .info dd{margin:0}
+.page .info dd.none{color:var(--dim)}
+@media (max-width:820px){ .page .info{grid-template-columns:1fr;gap:2px} .page .info dd{margin-bottom:10px} }
+.page .go{margin:0;padding:0;list-style:none;font-size:23px}
+.page .go li::before{content:"→ "}
+@media (max-width:820px){ .page h2{font-size:34.6px} }
+
+footer{margin-top:60px;color:var(--dim)}
+.en{letter-spacing:-.05em;word-spacing:.1em}
+.tags span:hover{background:var(--hover)}
+.tagname{color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
+.alltags{margin-top:70px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.4px}
+.alltags span{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
+.alltags span:hover{background:var(--hover)}
+.alltags span.on{color:var(--fg)}
+.alltags small{color:var(--dim);font-size:.75em;margin-left:3px;text-decoration:none;display:inline-block}
+
+@media (max-width:820px){
+  .top{font-size:18.4px} #sections h2,#tagview h2{font-size:18.4px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><a class="name" href="#" data-home>박우성 Woosung Park</a><nav id="nav"></nav></header>
+
+  <div class="view" id="home"><div id="sections"></div></div>
+
+  <div class="view" id="about" hidden>
+    <h1>박우성<span>Woosung Park</span></h1>
+  <div class="about" >
+    <p>어쩌구 저쩌구</p>
+    <p>블라블라</p>
+  </div>
+
+  <ul class="facts">
+    <li><b>학교</b><span>파주타이포그라피배곳(PaTI) 한배곳, 2023–</span></li>
+    <li><b>교환</b><span>ESAD Orléans, Digital Arts and Design, 2025 가을</span></li>
+    <li><b>최근</b><span>《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉, 2026</span></li>
+  </ul>
+
+  <ul class="links">
+    <li><a href="mailto:9499pp@naver.com">e-mail</a></li>
+    <li><a href="https://www.instagram.com/9499ppp/" target="_blank" rel="noopener">instagram</a></li>
+  </ul>
+  </div>
+
+  <div class="view page" id="work" hidden></div>
+
+  <div class="view" id="tagview" hidden></div>
+
+  <footer class="mono">© 박우성 Woosung Park</footer>
+</main>
+
+<script>
+/* ───────── 내용 ─────────
+   작품을 더하거나 고칠 때는 여기만 손보면 된다.
+   img: images/ 안 파일 이름 (없으면 빈 칸)
+   links: [["이름","주소"], ...]
+   fields: 항목마다 세부 패널에 나오는 칸 이름(같은 항목은 같은 양식). 이름 끝에 ? = 내용 없으면 숨김, 없으면 '—'
+   f: 작품별 칸 내용 { 칸 이름: 내용 } · ref: 세부 패널에만 나오는 참고 링크
+*/
+const G = "https://hehasaheartofgold.github.io/";
+
+const DATA = [
+  { id:"game", title:"Games",
+    fields:["플레이","조작","도구","선보인 곳","덧붙임?"],
+    items:[
+    { t:"손톱 뜯는 게임", tags:"Installation | Web | ml5.js", y:2026, img:"nails", d:"입을 벌렸다 다물어 손톱을 뜯는 오락기",
+      f:{ "플레이":"입을 벌렸다 다물어 손톱을 뜯는다.", "조작":"입 인식 · 오락기 버튼", "도구":"오락기 · 웹 ml5", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" },
+      links:[["웹에서 하기",G+"nails/"]] },
+    { t:"별똥별을 좇는 게임", tags:"Installation | Arduino | Godot", y:2026, img:"stargaze", d:"누워서 장갑으로 별똥별을 잡아 별자리를 만든다. 관람객이 남긴 별 3,818개",
+      f:{ "플레이":"누워서 천장 화면의 별똥별을 잡아 별자리를 만든다.", "조작":"장갑 센서", "도구":"Godot · 천장 화면", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)", "덧붙임":"부제 ‘거북목을 치료하는 게임’. 전시 동안 관람객이 남긴 별 3,818개." } },
+    { t:"세상에서 가장 편안한 게임", tags:"Installation | Web | Godot", y:2026, img:"sofa", d:"소파에 누워 잠들면 꿈속을 달린다",
+      f:{ "플레이":"소파에 누워 잠들면 꿈속을 달린다.", "조작":"발치 버튼", "도구":"Godot · 라즈베리파이", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" },
+      links:[["웹에서 하기",G+"sofa/"]] },
+    { t:"시지프스가 되는 게임", tags:"Installation | Arduino | Web | Unity", y:2026, img:"sisyphus", d:"진짜 무게를 들어야 바위가 굴러간다",
+      f:{ "플레이":"진짜 무게를 들어야 바위가 굴러간다.", "조작":"무게(케틀벨) 센서", "도구":"Unity", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026) · hyukoh flea market ‘losing day with friends’ (2026, 변주 버전)" },
+      links:[["웹에서 하기",G+"sisyphus/"]] },
+    { t:"박우성의 비밀", tags:"Web | ml5.js", y:2026, d:"주변 시야로만 보이는 비밀 (훔쳐보는 게임)",
+      f:{ "플레이":"정면으로는 안 보이고 주변 시야로만 보이는 비밀을 훔쳐본다.", "도구":"웹 · ml5.js", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" },
+      links:[["웹에서 하기",G+"secret/"]] },
+    { t:"박우성의 대모험", tags:"Web | Atari ST", y:2025, img:"adventure", video:["yt:qFIXHqEC46I"], d:"비자 서류를 GPT로 물리치는 슈터",
+      f:{ "플레이":"비자 서류를 GPT로 물리치는 슈팅 게임.", "도구":"C · Atari 1040ST" },
+      links:[["웹에서 하기",G+"adventure/"]] },
+    { t:"Take Your Seat", tags:"Web | Godot", y:2025, img:"takeyourseat", d:"왼손잡이의 식당 자리 찾기 3D 플랫포머",
+      f:{ "플레이":"왼손잡이가 식당에서 편한 자리를 찾아가는 3D 플랫포머.", "도구":"Godot · Blender", "선보인 곳":"하자센터 디지털 작업장 〈메타포 정원〉 (2025)" },
+      links:[["웹에서 하기",G+"take-your-seat/"],["itch.io","https://9499pp.itch.io/take-your-seat"]] },
+    { t:"Woosung World", tags:"VR | Unity", y:2025, video:["yt:qMZxZnUaW84"], d:"크기가 뒤섞인 사물로 만든 VR 플랫포머",
+      f:{ "플레이":"크기가 뒤섞인 사물들 사이를 건너는 VR 플랫포머.", "조작":"VR 컨트롤러", "도구":"Unity · Oculus Quest" } },
+    { t:"벙거지꾼 (Bucket hat Guy)", tags:"Unity", y:2024, img:"buckethat", d:"조선 우체부가 되어 옛 한글편지를 배달한다",
+      f:{ "플레이":"조선의 우체부가 되어 옛 한글편지를 배달한다.", "도구":"Unity", "선보인 곳":"국립한글박물관 협업 (중력과 빛 스튜디오)" },
+      links:[["itch.io","https://9499pp.itch.io/postofficer"]] },
+  ]},
+  { id:"interactive", title:"Interactive Media",
+    fields:["종류","내용","도구","공개"],
+    items:[
+    { t:"PP 웹사이트", tags:"Web", y:2026, d:"PaTI 한배곳 4학년 콜렉티브 PP의 온라인 공간이자 졸업전시 웹사이트 (웹 TF)",
+      f:{ "종류":"웹사이트", "내용":"PaTI 졸업전시 《파티파티: 아마 가능할 거야 Probably Possible》 웹사이트 — 웹 TF로 제작", "도구":"HTML · JS", "공개":"elemenopp.com" }, links:[["elemenopp.com","https://elemenopp.com"]] },
+    { t:"todotodo", tags:"App", y:2026, d:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱",
+      f:{ "종류":"맥 메뉴바 앱", "내용":"할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱", "도구":"Swift · SwiftUI" } },
+    { t:"Body Language / Hand Language", tags:"Web | ml5.js | p5.js", y:2025, d:"몸과 손을 따라붙는 한국어, 닿지 못하는 프랑스어",
+      f:{ "종류":"웹 인터랙션", "내용":"몸과 손을 따라붙는 한국어, 닿지 못하는 프랑스어", "도구":"p5.js · ml5.js", "공개":"ESAD Orléans (2025)" }, links:[["열기",G+"Body-Language/"]] },
+    { t:"Key Generator", tags:"Web | p5.js", y:2025, d:"프랑스 열쇠를 만들고 던지는 생성기 3종",
+      f:{ "종류":"웹 생성기 3종", "내용":"프랑스 열쇠를 만들고 던지는 생성기", "도구":"p5.js · Matter.js", "공개":"ESAD Orléans (2025)" },
+      links:[["KeyGen",G+"KeyGen/"],["Key-custom",G+"Key-custom/"],["Keygen-2",G+"Keygen-2/"]] },
+  ]},
+  { id:"product", title:"Product",
+    fields:["종류","내용","도구","선보인 곳"],
+    items:[
+    { t:"todotodo", tags:"App", y:2026, d:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱",
+      f:{ "종류":"맥 메뉴바 앱", "내용":"할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱", "도구":"Swift · SwiftUI" } },
+    { t:"Focus Booster", tags:"Object", y:2024, img:"focus", d:"집중력을 올려 준다는 오브제와 그 사용 설명서 영상",
+      f:{ "종류":"오브제 + 안내 영상", "내용":"집중력을 올려 준다는 오브제와 그 사용 설명서 영상 〈Manual for Focus Booster〉", "선보인 곳":"〈시간의 집 House of Time〉 (2024, 에피소드 신촌)" } },
+  ]},
+  { id:"vj", title:"VJ",
+    fields:["날짜","맡은 일","시스템","내용"],
+    items:[
+    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", d:"TouchDesigner 실시간 비주얼 → Resolume Arena → LED",
+      f:{ "날짜":"2026.10.10", "맡은 일":"실시간 비주얼 · VJ", "시스템":"TouchDesigner → Resolume Arena → LED", "내용":"playcollective 공연 무대 비주얼" } },
+    { t:"산으로 간 명태", tags:"Performance | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], d:"음악극 배경 영상 제작 · VJ. 2024 강원 동계청소년올림픽 대표 공연",
+      f:{ "날짜":"2022", "맡은 일":"배경 영상 제작 · VJ", "내용":"음악극 무대 배경 영상. 2024 강원 동계청소년올림픽 대표 공연" },
+      links:[["기사","https://www.kado.net/news/articleView.html?idxno=1153119"]] },
+    { t:"동해랑", tags:"Performance | VJ", y:2022, img:"donghaerang", d:"연극 무대 영상 제작 · VJ",
+      f:{ "날짜":"2022", "맡은 일":"무대 영상 제작 · VJ", "내용":"연극 무대 영상" } },
+  ]},
+  { id:"exhibition", title:"Exhibitions",
+    fields:["기간","곳","출품작"],
+    items:[
+    { t:"파티파티: 아마 가능할 거야 Probably Possible", tags:"", y:"2026.12.19–25", img:"patipati", d:"파주타이포그라피배곳(PaTI) 졸업을 앞둔 배우미 열일곱 명의 전시. 개인 공간 〈박우성의 대모험〉",
+      f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", "출품작":"개인 공간 〈박우성의 대모험〉(뜨인돌) — 박우성의 손톱뜯기, 별똥별을 좇는 게임, 세상에서 가장 편안한 게임, 시지프스가 되는 게임, 박우성의 비밀. 6일 동안 상주하며 시연" } },
+    { t:"플레이콜렉티브-빅게임 스테이지", tags:"Performance | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", d:"playcollective 공연 무대의 실시간 비주얼(VJ)",
+      f:{ "기간":"2026.10.10", "출품작":"playcollective 공연 VJ — TouchDesigner 실시간 비주얼 → Resolume Arena → LED" } },
+    { t:"hyukoh flea market ‘losing day with friends’", tags:"Installation | Arduino", y:"2026.10.09", img:"hyukoh", d:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스",
+      f:{ "기간":"2026.10.09 (금) 오후 1–6시", "곳":"d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)", "출품작":"시지프스가 되는 게임 변주 게임 부스" } },
+    { t:"파파마파: 토마토 니코틴", tags:"Installation | Web", y:"2026.07.10", img:"tomato", d:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉",
+      f:{ "기간":"2026.07.10 (금) 오후 6시 문 엶", "곳":"서울 마포구 와우산로17길 19-9 지하1층", "출품작":"〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버)" } },
+    { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, img:"factory2", d:"팩토리2 파사드 해체 과정의 영상 기록",
+      f:{ "기간":"2026", "곳":"팩토리2 (서울 서촌)", "출품작":"파사드 해체 과정 영상 기록 — 《움직이는 집 The House in Motion》" } },
+  ]},
+  { id:"video", title:"Video",
+    fields:["종류","맡은 일","내용","도구","함께"],
+    items:[
+    { t:"factory2 안녕, 안녕!", tags:"Documentation", y:2026, img:"factory2", d:"17년 동안 팩토리2의 얼굴이던 파사드를 떼어 내는 과정의 영상 기록",
+      f:{ "종류":"영상 기록", "맡은 일":"파사드 해체 과정 사진·영상 기록, 편집", "내용":"서촌 팩토리2 외관을 2009년부터 덮고 있던 Randi & Katrine의 《머릿속의 집 The House in Your Head》(2009–2026). 약 600장의 나무 슁글 패널을 떼어 내 기록하고 오브제로 다시 만드는 프로젝트 《움직이는 집 The House in Motion》의 첫 단계, 해체 과정을 기록했다.", "도구":"After Effects", "함께":"Factory2(홍보라) · 건축가 임태병 · PaTI 노준현, 문율, 최테오 · Randi & Katrine" } },
+    { t:"도깨비", tags:"Animation | Blender", y:2025, img:"dokebi", video:["vimeo:1127128008"], d:"3D 애니메이션 1분 19초",
+      f:{ "종류":"3D 애니메이션 · 1분 19초", "맡은 일":"제작", "도구":"Blender", "함께":"ESAD Orléans" } },
+    { t:"2200 in the air", tags:"VR | Animation | Quill", y:2024, img:"2200", video:["vimeo:1127240429"], d:"파주↔홍대 2200번 버스 위의 생각을 그린 VR 애니메이션",
+      f:{ "종류":"VR 애니메이션", "맡은 일":"제작", "내용":"파주와 홍대를 오가는 2200번 버스 위에서 떠오르는 생각들", "도구":"Quill" },
+      links:[["유튜브","https://youtu.be/J65vj0h41rI"]] },
+    { t:"O! No! No!", tags:"Music | Performance | Editing", y:2024, img:"ononono", video:["vimeo:1127150153"], d:"밴드 Onono 연말 공연 라이브 영상 (〈Mouse〉 커버)",
+      f:{ "종류":"라이브 영상", "맡은 일":"편집", "내용":"밴드 Onono 연말 공연 〈O! No! No!〉 중 〈Mouse〉 커버", "함께":"촬영 류호철, 임산" } },
+    { t:"imirototo 산비둘기", tags:"Music Video | Music | Performance", y:2024, img:"sanbidul", d:"뮤직비디오 · 라이브 영상",
+      f:{ "종류":"뮤직비디오 · 라이브 영상", "함께":"imirototo" } },
+    { t:"노고산 젬베 클럽", tags:"Music | Promo", y:2024, img:"nogosan", video:["yt:fXV6_kPOPRo"], d:"홍보 영상",
+      f:{ "종류":"홍보 영상", "함께":"노고산 젬베 클럽" } },
+    { t:"Manual for Focus Booster", tags:"Instructional", y:2024, img:"focus", d:"제품 안내 영상",
+      f:{ "종류":"제품 안내 영상", "맡은 일":"제작", "내용":"오브제 〈Focus Booster〉의 사용 설명서 영상", "함께":"전시 〈시간의 집〉" } },
+    { t:"The Gamer", tags:"Animation", y:2023, video:["yt:7FqDPhr2pvI"], d:"2D 애니메이션",
+      f:{ "종류":"2D 애니메이션", "맡은 일":"제작" } },
+    { t:"산으로 간 명태", tags:"Performance | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], d:"음악극 배경 영상 (4K) — 2024 강원 동계청소년올림픽 대표 공연",
+      f:{ "종류":"음악극 배경 영상 (4K)", "맡은 일":"영상 제작 · VJ", "내용":"2024 강원 동계청소년올림픽 대표 공연으로 오른 음악극의 무대 배경 영상" } },
+    { t:"동해랑", tags:"Performance | VJ", y:2022, img:"donghaerang", d:"연극 무대 영상",
+      f:{ "종류":"연극 무대 영상", "맡은 일":"영상 제작 · VJ" } },
+    { t:"My Place", tags:"Animation | After Effects", y:2022, img:"myplace", video:["yt:OKATkmhOqyY"], d:"모션그래픽 46초",
+      f:{ "종류":"모션그래픽 · 46초", "맡은 일":"제작", "도구":"After Effects" } },
+  ]},
+  { id:"film", title:"Film",
+    fields:["감독","형식","맡은 일","줄거리","연출 의도?","프로그램 노트?","상영","스태프"],
+    items:[
+    { t:"희고", tags:"Fiction | Location Sound", y:2025, d:"감독 남연우 · 극영화 13분 · 동시녹음",
+      f:{ "감독":"남연우", "형식":"극영화 · 컬러 · 13분", "맡은 일":"동시녹음",
+        "줄거리":"한은 떠나고, 장은 남아 한을 기다린다.",
+        "연출 의도":"영영 알 수 없게 된 뒤에야 알고 싶어지는 것들 — 날개뼈, 손바닥의 주름, 빛에 먹히기 직전의 윤곽, 나를 바라보던 얼굴 같은 것들에 대한 영화.",
+        "프로그램 노트":"두 사람이 사랑했던 것 같지만 영화는 그 모습을 직접 보여 주지 않는다. 둘은 다른 시공간에 있거나, 함께 있어도 말없이 무언가를 기다리듯 머문다. 프레임에 잘리고 어둠에 묻힌 시선들로 관객이 관계를 짐작하게 만든다.",
+        "상영":"서울독립영화제2025(제51회) — 월드 프리미어",
+        "스태프":"연출·제작·각본·편집·미술 남연우 / 촬영·조명 나연 / 녹음 박우성 / 출연 김병구, 신준우" },
+      ref:[["서울독립영화제 작품 페이지","https://siff.kr/films/%ED%9D%AC%EA%B3%A0/"]] },
+    { t:"소파가 있는 꿈", tags:"Fiction | Camera", y:2024, d:"감독 남연우 · 극영화 20분 · 촬영부",
+      f:{ "감독":"남연우", "형식":"극영화 · 컬러 · 20분", "맡은 일":"촬영부",
+        "줄거리":"오랜 연인 태산과 동주는 이사를 닷새 앞두고 길에서 버려진 소파를 발견한다. 둘은 소파를 낑낑대며 집까지 옮기고, 소파로 꽉 찬 좁은 집에서 남은 이삿짐을 정리한다.",
+        "연출 의도":"오래 함께했어도 다 이해할 수 없었던 연인을 어렴풋이 헤아려 가는 과정. 서로를 완전히 아는 건 불가능하지만, 그 시도가 둘의 사랑을 지켜 왔는지도 모른다.",
+        "프로그램 노트":"동거를 끝내는 이사를 앞둔 두 사람의 일상을 어느 한쪽에 치우치지 않고, 감정을 과하게 드러내지 않은 채 좁은 집 구석구석에서 담담하게 비춘다. 잠든 동주의 숨소리 위로 동네 풍경이 흘러드는 마지막 장면이 연출의 힘을 보여 준다. (서울독립영화제2024 예심위원 이우정)",
+        "상영":"2024 제29회 부산국제영화제 · 2024 제14회 서울국제프라이드영화제 · 서울독립영화제2024(제50회)",
+        "스태프":"연출 남연우 / 제작 고하늘, 김나연, 남연우, 김어진 / 각본 고하늘, 남연우 / 촬영·편집·조명 김나연 / 미술 길아름 / 출연 이한중, 정연웅, 성시원" },
+      ref:[["서울독립영화제 작품 페이지","https://siff.kr/films/%EC%86%8C%ED%8C%8C%EA%B0%80-%EC%9E%88%EB%8A%94-%EA%BF%88/"]] },
+    { t:"신림", tags:"Fiction | Directing | Editing", y:2018, img:"silim", d:"감독 박우성 · 극영화 17분 52초 · 연출 · 각본 · 편집 · 출연",
+      f:{ "감독":"박우성", "형식":"극영화 · 17분 52초", "맡은 일":"연출 · 각본 · 편집 · 출연",
+        "줄거리":"신림에서 함께 사는 스무 살 우성과 현우. 현우의 입시가 끝나고 이사를 앞둔 두 친구가 신림의 거리와 골목에서 보내는 평범한 시간, 그리고 조금씩 달라지는 관계.",
+        "연출 의도":"룸메이트와의 일상을 무작정 찍던 영상에서 출발했다. 서사보다 정서를 담는 것, 친구들로만 꾸린 편안한 현장이 원칙이었다.",
+        "상영":"제20회 대구단편영화제 국내경쟁(2019) · 제2회 제주혼듸독립영화제 경쟁(2019) · 인디포럼 12월 월례비행(2019) · 제4회 고시촌단편영화제 경쟁(2018)",
+        "스태프":"연출·각본·편집 박우성 / 촬영 김동섭 / 동시녹음 류호철, 박준형 / 출연 박우성, 조현우, 류호철 / 포스터 김태하" } },
+    { t:"적어도", tags:"Directing", y:2017, d:"감독 박우성 · 연출",
+      f:{ "감독":"박우성", "맡은 일":"연출" } },
+  ]},
+  { id:"teaching", title:"Teaching",
+    fields:["시기","곳","대상","내용"],
+    items:[
+    { t:"크리에이터's 큐브 어린이 영상 제작 워크숍", tags:"Video | Kids", y:2024, img:"ws-mebong", d:"시립음악센터 × 양천구 매봉초 · 콘티부터 촬영, 상영회까지",
+      f:{ "시기":"2024", "곳":"시립음악센터 × 양천구 매봉초", "대상":"어린이", "내용":"영상 제작 워크숍 — 콘티부터 촬영, 상영회까지" } },
+    { t:"음악을 다큐로 받네 청소년 영상 제작 워크숍", tags:"Video | Youth", y:2024, img:"ws-mv", d:"시립음악센터",
+      f:{ "시기":"2024", "곳":"시립음악센터", "대상":"청소년", "내용":"음악을 주제로 한 다큐 영상 제작 워크숍" } },
+    { t:"모두 다 크리에이터 청소년 영상 제작 워크숍", tags:"Video | Youth", y:2023, img:"ws-creator", d:"시립음악센터",
+      f:{ "시기":"2023", "곳":"시립음악센터", "대상":"청소년", "내용":"영상 제작 워크숍" } },
+  ]},
+];
+
+/* ───────── 그리기 ───────── */
+const esc = s => String(s ?? "");
+const nav = document.getElementById("nav");
+const box = document.getElementById("sections");
+
+nav.innerHTML = [`<a href="#about" data-id="about">about</a>`, ...DATA.map(s => `<a href="#${s.id}" data-id="${s.id}">${s.title}</a>`)].join('<span class="sep" aria-hidden="true"></span>');
+
+/* 태그: 누르면 #tag/태그 — 같은 태그 작품만 모아 봄 */
+const tagList = t => (t || "").split("|").map(x => x.trim()).filter(Boolean);
+const pills = t => t ? `<div class="tags mono">${tagList(t).map(x => `<span data-tag="${x}" role="link" tabindex="0">${x}</span>`).join("")}</div>` : "";
+function card(it){
+  const img = it.img
+    ? `<div class="thumb"><img src="images/${it.img}.jpg" alt="${esc(it.t)}" loading="lazy"></div>`
+    : `<div class="thumb empty"></div>`;
+  const links = it.links ? `<ul class="go">${it.links.map(([n,u]) =>
+      `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : "";
+  return `<a class="card" href="#${it._id}">
+    ${img}
+    <div class="txt">
+      <h3>${esc(it.t)} <span class="y">(${esc(it.y)})</span></h3>
+      ${pills(it.tags)}
+    </div>
+  </a>`;
+}
+const ALL = [];
+/* 작품 주소: id를 적으면 그것, 없으면 이미지 이름, 그것도 없으면 항목-번호 (예: #silim, #film-2) */
+const taken = new Set(["about", ...DATA.map(s => s.id)]);
+const BYID = {};
+DATA.forEach(s => s.items.forEach((it, n) => {
+  let id = it.id || it.img || `${s.id}-${n + 1}`;
+  if (taken.has(id)) id = `${s.id}-${n + 1}`;
+  taken.add(id);
+  it._id = id; it._sec = s; ALL.push(it); BYID[id] = it;
+}));
+
+box.innerHTML = DATA.map((s,i) => `
+  <section id="${s.id}">
+    <h2>${s.title}<span class="n mono">${s.items.length}</span></h2>
+    ${s.intro ? `<p class="intro">${s.intro}</p>` : ""}
+    <div class="cards">${s.items.map(card).join("")}</div>
+  </section>`).join("");
+
+/* ───────── 페이지 전환 ─────────
+   주소 뒤 # 으로 화면이 바뀐다:  (없음) 목록 · #about · #film 등 목록의 그 항목 · #작품 작품 페이지 */
+const views = { home: document.getElementById("home"), about: document.getElementById("about"), work: document.getElementById("work"), tag: document.getElementById("tagview") };
+const work = views.work;
+const navLinks = [...nav.querySelectorAll("a")];
+const mark = id => navLinks.forEach(a => a.classList.toggle("on", a.dataset.id === id));
+const topH = () => document.querySelector(".top").offsetHeight;
+
+function renderWork(it){
+  const embed = v => {
+    const [kind, id] = v.split(":");
+    const src = kind === "yt" ? `https://www.youtube-nocookie.com/embed/${id}` : `https://player.vimeo.com/video/${id}?badge=0&byline=0&title=0`;
+    return `<div class="hero video"><iframe src="${src}" title="${esc(it.t)} 영상" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`;
+  };
+  const hero = it.video ? it.video.map(embed).join("")
+    : it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : `<div class="hero"></div>`;
+  const all = [...(it.links || []), ...(it.ref || [])];
+  const links = all.length ? `<ul class="go">${all.map(([n,u]) =>
+      `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : "";
+  work.innerHTML = `
+    <a class="back" href="#${it._sec.id}" data-back>← ${it._sec.title}</a>
+    <h2>${esc(it.t)} <span class="y">(${esc(it.y)})</span></h2>
+    ${hero}
+    <div class="body">
+      ${it.d ? `<p>${esc(it.d)}</p>` : ""}
+      ${pills(it.tags)}
+      <dl class="info">${(it._sec.fields || []).map(name => {
+        const opt = name.endsWith("?"), k = name.replace("?", ""), v = (it.f || {})[k];
+        if (!v && opt) return "";
+        return `<dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v || "—"}</dd>`;
+      }).join("")}</dl>
+      ${links}
+    </div>`;
+}
+
+/* 태그 페이지: 같은 태그 작품(여러 항목에 있는 작품은 한 번만) + 전체 태그 목록 */
+const TAGS = {};
+ALL.forEach(it => tagList(it.tags).forEach(t => {
+  TAGS[t] = TAGS[t] || [];
+  if (!TAGS[t].some(x => x.t === it.t)) TAGS[t].push(it);
+}));
+function renderTag(t){
+  setTimeout(sizeAllThumbs, 0);
+  const list = TAGS[t] || [];
+  const all = Object.keys(TAGS).sort((a, b) => TAGS[b].length - TAGS[a].length || a.localeCompare(b, "ko"));
+  views.tag.innerHTML = `
+    <section>
+      <h2><span class="tagname">${t}</span><span class="n mono">${list.length}</span></h2>
+      <div class="cards">${list.map(card).join("")}</div>
+    </section>
+    <div class="alltags mono">${all.map(x => `<span data-tag="${x}" role="link" tabindex="0"${x === t ? ' class="on"' : ""}>${x}<small>${TAGS[x].length}</small></span>`).join("")}</div>`;
+}
+let current = "home", homeScroll = 0, restoreHome = false, filter = null;
+function show(name){
+  if (current === "home" && name !== "home") homeScroll = window.scrollY;
+  for (const k in views) views[k].hidden = k !== name;
+  if (current !== name) { views[name].style.animation = "none"; views[name].offsetWidth; views[name].style.animation = ""; }
+  current = name;
+}
+function route(){
+  requestAnimationFrame(() => tightenEN(current === "work" ? views.work : current === "tag" ? views.tag : document.body));
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("tag/")) { restoreHome = false; renderTag(h.slice(4)); show("tag"); mark(""); window.scrollTo(0, 0); return; }
+  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
+  if (h === "about") { restoreHome = false; show("about"); mark("about"); window.scrollTo(0, 0); return; }
+  /* 상위 항목(#film 등)을 누르면 그 항목만, 이름(주소 없음)을 누르면 전부 */
+  const sec = DATA.some(s => s.id === h) ? h : "";
+  const from = current, changed = filter !== sec; filter = sec;
+  document.querySelectorAll("#sections section").forEach(el => el.hidden = !!sec && el.id !== sec);
+  show("home");
+  if (changed && from === "home") { views.home.style.animation = "none"; views.home.offsetWidth; views.home.style.animation = ""; }
+  if (from !== "home" && restoreHome && !changed) window.scrollTo(0, homeScroll);   // 작품에서 뒤로 → 보던 자리
+  else window.scrollTo(0, 0);
+  restoreHome = false;
+  mark(sec || DATA[0].id);
+}
+/* 작품 페이지의 '← 항목'은 목록에서 왔으면 뒤로가기(보던 자리로), 아니면 그 항목으로 */
+let cameFromHome = false;
+document.addEventListener("click", e => {
+  const tg = e.target.closest("[data-tag]");
+  if (tg) { e.preventDefault(); e.stopPropagation(); location.hash = "tag/" + tg.dataset.tag; return; }
+  const card = e.target.closest(".card");
+  if (card) { cameFromHome = true; return; }
+  if (e.target.closest("[data-back]") && cameFromHome) { e.preventDefault(); restoreHome = true; history.back(); }
+});
+window.addEventListener("popstate", () => { if (current === "work") restoreHome = true; });
+document.addEventListener("keydown", e => {
+  const tg = e.target.closest && e.target.closest("[data-tag]");
+  if (tg && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); location.hash = "tag/" + tg.dataset.tag; }
+}, true);
+window.addEventListener("hashchange", route);
+window.history.scrollRestoration = "manual";
+/* 영어·숫자만 자간 -10% (GPZ 영문이 한글보다 넓어 보여서) — 글자 덩어리를 <span class="en">으로 감쌈 */
+const EN = /[A-Za-z0-9][A-Za-z0-9 .,:;!?&'’"“”\/()\[\]+#@*%=_–—-]*/g;
+function tightenEN(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    !/[A-Za-z0-9]/.test(n.nodeValue) || n.parentNode.closest("script,style,iframe,.en") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue, frag = document.createDocumentFragment(); let last = 0;
+    t.replace(EN, (m, i) => {
+      const core = m.replace(/\s+$/, "");
+      if (i > last) frag.append(t.slice(last, i));
+      const sp = document.createElement("span"); sp.className = "en"; sp.textContent = core; frag.append(sp);
+      last = i + core.length; return m;
+    });
+    if (last < t.length) frag.append(t.slice(last));
+    n.replaceWith(frag);
+  });
+}
+/* 썸네일 크기: 세로·가로 사진이 비슷한 '면적'으로 보이게 (원래 비율 유지, 가로 420·세로 360 넘지 않게) */
+const THUMB_AREA = 420 * 236;
+function sizeThumb(img){
+  if (!img.naturalWidth) return;
+  const r = img.naturalWidth / img.naturalHeight;
+  let w = Math.sqrt(THUMB_AREA * r), h = w / r;
+  if (h > 360) { h = 360; w = h * r; }
+  if (w > 420) { w = 420; h = w / r; }
+  img.style.setProperty("--tw", w.toFixed(0) + "px");
+  img.style.setProperty("--th", h.toFixed(0) + "px");
+}
+document.addEventListener("load", e => { if (e.target.matches && e.target.matches(".thumb img")) sizeThumb(e.target); }, true);
+const sizeAllThumbs = () => document.querySelectorAll(".thumb img").forEach(sizeThumb);
+tightenEN(document.body);
+sizeAllThumbs();
+route();
+
+/* 목록에서 지금 보는 항목을 메뉴에 표시 */
+const io = new IntersectionObserver(es => {
+  if (current !== "home" || filter) return;
+  es.forEach(en => { if (en.isIntersecting) mark(en.target.id); });
+}, { rootMargin: "-15% 0px -75% 0px" });
+document.querySelectorAll("#sections section").forEach(s => io.observe(s));
+
+</script>
+</body>
+</html>
