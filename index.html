@@ -159,7 +159,7 @@ footer{margin-top:60px;color:var(--dim)}
     <h1>박우성<span>Woosung Park</span></h1>
   <!-- about:start -->
   <div class="about">
-    <p>영화를 만들다 인생이 불행해질 것 같다는 기운을 느꼈다. 즐거운 일로 생계를 유지하기 위해 애쓴다.</p>
+    <p>영화를 만들다 인생이 불행해질 것 같아 방향을 바꿨다. 즐거운 일로 생계를 유지하고자 애쓴다.</p>
   </div>
 
   <ul class="facts">
@@ -167,7 +167,7 @@ footer{margin-top:60px;color:var(--dim)}
   </ul>
 
   <ul class="links">
-    <li><a href="mailto:9499pp@naver.com">e-mail</a></li>
+    <li><a href="mailto:9499pp.work@gmail.com">9499pp.work@gmail.com</a></li>
     <li><a href="https://www.instagram.com/9499ppp/" target="_blank" rel="noopener">instagram</a></li>
   </ul>
   <!-- about:end --></div>
@@ -272,7 +272,7 @@ nav.innerHTML = [`<a href="#about" data-id="about">about</a>`, ...DATA.map(s => 
 
 /* 태그: 누르면 #tag/태그 — 같은 태그 작품만 모아 봄 */
 const tagList = t => (t || "").split("|").map(x => x.trim()).filter(Boolean);
-const pills = t => t ? `<div class="tags mono">${tagList(t).map(x => `<span data-tag="${x}" role="link" tabindex="0">${x}</span>`).join("")}</div>` : "";
+const pills = t => t ? `<div class="tags mono">${tagList(t).map(x => `<span data-tag="${x}" role="link" tabindex="0">#${x}</span>`).join("")}</div>` : "";
 /* sort: 정렬에만 쓰는 시기(표기 안 함) — 파티파티 출품작 2026.12, 팩토리 2026.05 */
 const yearOnly = y => String(y ?? "").replace(/^(\d{4})\.\d.*$/, "$1");   // 카드엔 연도만 (2026.10.10 → 2026), 작품 페이지엔 전체
 function card(it){
@@ -376,10 +376,10 @@ function renderTag(t){
   const all = Object.keys(TAGS).sort((a, b) => TAGS[b].length - TAGS[a].length || a.localeCompare(b, "ko"));
   views.tag.innerHTML = `
     <section>
-      <h2><span class="tagname">${t}</span><span class="n mono">${list.length}</span></h2>
+      <h2><span class="tagname">#${t}</span><span class="n mono">${list.length}</span></h2>
       <div class="cards">${list.map(card).join("")}</div>
     </section>
-    <div class="alltags mono">${all.map(x => `<span data-tag="${x}" role="link" tabindex="0"${x === t ? ' class="on"' : ""}>${x}<small>${TAGS[x].length}</small></span>`).join("")}</div>`;
+    <div class="alltags mono">${all.map(x => `<span data-tag="${x}" role="link" tabindex="0"${x === t ? ' class="on"' : ""}>#${x}<small>${TAGS[x].length}</small></span>`).join("")}</div>`;
 }
 let current = "home", homeScroll = 0, restoreHome = false, filter = null;
 function show(name){
