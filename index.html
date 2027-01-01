@@ -201,9 +201,9 @@ const DATA = [
       links:[["웹에서 하기",G+"take-your-seat/"],["itch.io","https://9499pp.itch.io/take-your-seat"]] },
     { t:"Woosung World", tags:"VR | Unity", y:2025, video:["yt:qMZxZnUaW84"], d:"크기가 뒤섞인 사물로 만든 VR 플랫포머",
       f:{ "플레이":"크기가 뒤섞인 사물들 사이를 건너는 VR 플랫포머.", "조작":"VR 컨트롤러", "도구":"Unity · Oculus Quest" } },
-    { t:"벙거지꾼 (Bucket hat Guy)", tags:"Unity", y:2024, img:"buckethat", d:"조선 우체부가 되어 옛 한글편지를 배달한다",
+    { t:"벙거지꾼", tags:"Unity", y:2024, img:"buckethat", d:"조선 우체부가 되어 옛 한글편지를 배달한다",
       f:{ "플레이":"조선의 우체부가 되어 옛 한글편지를 배달한다.", "도구":"Unity", "선보인 곳":"국립한글박물관 협업 (중력과 빛 스튜디오)" },
-      play:"https://itch.io/embed-upload/10525667?color=000000", links:[["itch.io","https://9499pp.itch.io/postofficer"]] },
+      play:"https://html-classic.itch.zone/html/10525667/BHG_web2/index.html", fixed:[1920,1080,38], links:[["itch.io","https://9499pp.itch.io/postofficer"]] },
   ]},
   { id:"interactive", title:"Interactive Media",
     fields:["종류","내용","도구","공개"],
@@ -378,7 +378,9 @@ function renderWork(it){
     return `<div class="hero video"><iframe src="${src}" title="${esc(it.t)} 영상" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`;
   };
   const play = it.play ? ["", it.play] : (it.links || []).find(([n]) => n === "웹에서 하기");
-  const game = play ? `<div class="hero game"><iframe src="${play[1]}" title="${esc(it.t)} 플레이" allow="camera; microphone; fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>` : "";
+  /* fixed:[폭,높이] = 게임이 그 크기로 고정된 경우(itch Unity 등) → 그 크기로 띄우고 통째로 축소 */
+  const fx = it.fixed ? ` fixed" style="aspect-ratio:${it.fixed[0]}/${it.fixed[1]};width:min(100%,calc(80vh * ${it.fixed[0] / it.fixed[1]}))" data-fw="${it.fixed[0]}" data-fh="${it.fixed[1]}" data-fpad="${it.fixed[2] || 0}` : "";
+  const game = play ? `<div class="hero game${fx}"><iframe src="${play[1]}" title="${esc(it.t)} 플레이" allow="camera; microphone; fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>` : "";
   const hero = game ? game + (it.video || []).map(embed).join("")
     : it.video ? it.video.map(embed).join("")
     : it.img ? `<div class="hero"><img src="images/${it.img}.jpg" alt="${esc(it.t)}"></div>` : `<div class="hero"></div>`;
@@ -427,12 +429,17 @@ function show(name){
 }
 const setScr = () => document.documentElement.style.setProperty("--scr", (screen.width / screen.height).toFixed(4));
 setScr(); window.addEventListener("resize", setScr);
+const fitFixed = () => document.querySelectorAll(".hero.fixed").forEach(h => {
+  const f = h.querySelector("iframe"), w = +h.dataset.fw, hh = +h.dataset.fh + (+h.dataset.fpad);   // fpad: 게임 아래 붙은 바(Unity 기본 38px) — 가려서 안 보이게
+  Object.assign(f.style, { width: w + "px", height: hh + "px", transformOrigin: "0 0", transform: `scale(${h.clientWidth / w})` });
+});
+window.addEventListener("resize", fitFixed);
 function route(){
   requestAnimationFrame(() => tightenEN(current === "work" ? views.work : current === "tag" ? views.tag : document.body));
   const h = decodeURIComponent(location.hash.slice(1));
   if (!BYID[h]) work.innerHTML = "";   // 작품 페이지를 떠나면 게임·영상(카메라 포함)을 끔
   if (h.startsWith("tag/")) { restoreHome = false; renderTag(h.slice(4)); show("tag"); mark(""); window.scrollTo(0, 0); return; }
-  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
+  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); fitFixed(); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
   if (h === "about") { restoreHome = false; show("about"); mark("about"); window.scrollTo(0, 0); return; }
   /* 상위 항목(#film 등)을 누르면 그 항목만, 이름(주소 없음)을 누르면 전부 */
   const sec = DATA.some(s => s.id === h) ? h : "";
