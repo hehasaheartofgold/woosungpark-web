@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>박우성 Woosung Park</title>
 <!-- woosungpark.xyz는 원래 게임 사이트(hehasaheartofgold.github.io) 주소였음 (2027-01-01 포트폴리오로 옮김).
-     여기 없는 주소(/nails/ 등 예전 게임 주소)는 게임 사이트의 같은 주소로 보냄. -->
+     여기 없는 주소(/nails/ 등 예전 게임 주소)는 게임 사이트의 같은 주소로 보냄.
+     브라우저가 예전 'hehasaheartofgold → woosungpark.xyz' 이동을 기억하고 있으면 둘이 서로 보내며 돌 수 있어서,
+     10초 안에 같은 주소로 또 오면 보내지 않고 안내만 보여 줌. -->
 <script>
   var G = "https://hehasaheartofgold.github.io";
-  location.replace(G + location.pathname + location.search + location.hash);
+  var to = G + location.pathname + location.search + location.hash;
+  var key = "redir:" + location.pathname, last = +(sessionStorage.getItem(key) || 0);
+  var loop = Date.now() - last < 10000;
+  if (!loop) { sessionStorage.setItem(key, Date.now()); location.replace(to); }
 </script>
-<style>body{font-family:-apple-system,sans-serif;padding:40px;line-height:1.6}</style>
+<style>body{font-family:-apple-system,sans-serif;padding:40px;line-height:1.6;max-width:36em}</style>
 </head>
 <body>
   <p>주소가 옮겨졌어요 → <a id="go" href="https://hehasaheartofgold.github.io/">hehasaheartofgold.github.io</a></p>
+  <p id="cache" hidden>계속 이 화면으로 돌아오면 브라우저에 예전 주소 이동이 남아 있는 거예요. 인터넷 사용 기록에서 <b>캐시된 이미지 및 파일</b>을 지우거나 시크릿 창에서 열어 주세요.</p>
   <p><a href="/">박우성 포트폴리오</a></p>
-  <script>document.getElementById("go").href = G + location.pathname + location.search + location.hash;</script>
+  <script>document.getElementById("go").href = to; if (loop) document.getElementById("cache").hidden = false;</script>
 </body>
 </html>
