@@ -27,11 +27,13 @@
 }
 /* 폰트 — GPZ 비디오테잎 쾌청(Gapazi, 굵기 하나·한글 2,780자). 없는 글자는 Pretendard로 */
 @font-face{font-family:"GPZ Videotape";src:local("GPZ Videotape Clean"),local("GPZ-Videotape-Clean"),url("fonts/GPZ-Videotape-Clean.otf") format("opentype");font-weight:400;font-display:swap}
+/* 조선굵은명조(조선일보) — 사이트에 쓰는 글자 + 한글 2,350자만 남긴 WOFF2. 되돌리려면 body 맨 앞을 "GPZ Videotape"로 */
+@font-face{font-family:"Chosun Km";src:local("ChosunKm"),url("fonts/ChosunKm-subset.woff2") format("woff2");font-weight:400;font-display:swap}
 *{box-sizing:border-box}
 html{scroll-padding-top:70px}
 body{
   margin:0;background:var(--bg);color:var(--fg);
-  font-family:"GPZ Videotape","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:400;font-synthesis:none;
+  font-family:"Chosun Km","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:400;font-synthesis:none;
   font-size:13.5px;line-height:1.45;letter-spacing:.01em;
 }
 h1,h2,h3,b,strong,.top{font-weight:400}
@@ -134,7 +136,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 @media (max-width:820px){ .page h2{font-size:34.6px} }
 
 footer{margin-top:60px;color:var(--dim)}
-.en{letter-spacing:-.05em;word-spacing:.1em}
+.en{}   /* GPZ 쓸 때: letter-spacing:-.05em;word-spacing:.1em */
 .tags span:hover{background:var(--hover)}
 .tagname{color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
 .alltags{margin-top:70px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.4px}
