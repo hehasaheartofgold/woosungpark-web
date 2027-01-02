@@ -5,7 +5,7 @@
 (function () {
   const MATTER = "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js";
   const ROPE_K = 0.00025;    // 줄 탄성(작을수록 더 늘어남 — 지금은 카드 무게에 4px쯤, 끌면 조금)
-  const ROPE_DAMP = 0.0011;  // 줄 감쇠(클수록 덜 출렁임)
+  const ROPE_DAMP = 0.0016;  // 줄 감쇠(클수록 덜 출렁임)
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let loading = null, st = null, want = false;   // want: 열라고 한 상태(불러오는 중에 닫으면 안 열림)
 
@@ -55,8 +55,9 @@
     const w = card.offsetWidth, h = card.offsetHeight;
     const a = anchor(), L = Math.max(60, Math.min(150, innerHeight - a.y - h - 40));
     const engine = Engine.create(); engine.gravity.y = 1;
-    const body = Bodies.rectangle(a.x + (reduce ? 0 : 110), reduce ? a.y + L + h / 2 : Math.min(-h / 2 - 10, a.y - h / 2), w, h, { frictionAir: 0.02, density: 0.0015 });
-    if (!reduce) Body.setAngle(body, -0.12);
+    const body = Bodies.rectangle(a.x + (reduce ? 0 : 12), reduce ? a.y + L + h / 2 : Math.min(-h / 2 - 10, a.y - h / 2), w, h, { frictionAir: 0.022, density: 0.004 });
+    Body.setInertia(body, body.inertia * 3);   // 무겁게: 잘 안 돎
+    if (!reduce) Body.setAngle(body, -0.04);
     const tip = { x: 0, y: -h / 2 + 14 };     // 줄이 꿰인 구멍(카드 위 가운데)
     Composite.add(engine.world, body);
     const path = layer.querySelector("path"), pin = layer.querySelector("circle");
@@ -79,7 +80,7 @@
       if (!st.closing) {
         spring(world(tip), st.A, ROPE_K, ROPE_DAMP, L);                       // 줄: 당길 때만
         if (st.grab) spring(world(st.grab.r), st.grab.m, 0.00025, 0.0012, 0);   // 손
-        const wv = Math.max(-0.2, Math.min(0.2, body.angularVelocity * 0.99));
+        const wv = Math.max(-0.06, Math.min(0.06, body.angularVelocity * 0.99));   // 빙글 돌지 않게
         Body.setAngularVelocity(body, wv);
       }
       Engine.update(engine, 1000 / 60);
