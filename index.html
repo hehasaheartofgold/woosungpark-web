@@ -360,7 +360,9 @@ function renderWork(it){
   const frameOf = v => { const [kind, id] = v.split(":");
     return kind === "ig" ? { frame: `https://www.instagram.com/reel/${id}/embed`, cls: "ig" }
       : { frame: kind === "yt" ? `https://www.youtube-nocookie.com/embed/${id}` : `https://player.vimeo.com/video/${id}?badge=0&byline=0&title=0`, cls: "vid" }; };
-  const slides = it.slide
+  /* 게임 임베드가 없는 작품은 전부 한 칸(슬라이드). 게임 작품은 게임 칸 따로 + 사진 칸 */
+  const slideMode = it.slide || !play;
+  const slides = slideMode
     ? [...(it.img ? ["thumb"] : []), ...(play ? [{ frame: play[1], cls: "web" }] : []), ...(it.video || []).map(frameOf), ...(it.photos || [])]
     : [...(onlyPic && it.img && it.photos ? ["thumb"] : []), ...(it.photos || [])];
   const gal = slides.length ? `<div class="gal">
@@ -375,7 +377,8 @@ function renderWork(it){
       }).join("")}</div>
       ${slides.length > 1 ? `<button class="gal-b prev" aria-label="이전 사진">←</button><button class="gal-b next" aria-label="다음 사진">→</button><div class="gal-n mono"><span>1</span> / ${slides.length}</div>` : ""}
     </div>` : "";
-  const hero = it.slide ? gal : game ? (it.keepImg ? pic : "") + game + (it.video || []).map(embed).join("") + gal
+  const one = slides.length === 1 && slides[0];
+  const hero = slideMode ? (one === "thumb" ? pic : one && typeof one === "object" ? embed(it.video[0]) : gal || `<div class="hero"></div>`) : game ? (it.keepImg ? pic : "") + game + (it.video || []).map(embed).join("") + gal
     : it.video ? (it.keepImg ? pic : "") + it.video.map(embed).join("") + gal
     : gal || (it.img ? pic : `<div class="hero"></div>`);
   const all = [...(it.links || []), ...(it.ref || [])];
