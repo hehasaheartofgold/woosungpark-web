@@ -15,7 +15,7 @@
   .ab-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ab-card{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
     width:min(297px,78vw);box-sizing:border-box;padding:27px 21.6px 18px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
-    box-shadow:0 0 22px 4px var(--glow, rgba(255,90,31,.22));font-size:17.1px;line-height:1.5;will-change:transform}
+    box-shadow:0 0 22px 4px var(--glow, rgba(51,102,255,.22));font-size:17.1px;line-height:1.5;will-change:transform}
   .ab-card.drag{cursor:grabbing}
   .ab-card .hole{position:absolute;top:10px;left:50%;width:9px;height:9px;margin-left:-5.5px;border:1.5px solid var(--line);border-radius:50%;background:var(--bg)}
   .ab-card .profile{display:block;width:108px;height:auto;border-radius:8px;margin:0 0 12.6px;pointer-events:none}
