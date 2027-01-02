@@ -197,6 +197,7 @@ footer{margin-top:60px;color:var(--dim)}
   <footer class="mono">© 박우성 Woosung Park</footer>
 </main>
 
+<script src="tools/edit.js"></script>
 <script>
 /* ───────── 내용 ─────────
    작품을 더하거나 고칠 때는 여기만 손보면 된다.
@@ -276,6 +277,8 @@ const DATA = [
     { t:"모두 다 크리에이터 청소년 영상 제작 워크숍", tags:"영상 | 청소년", y:2023, img:"ws-creator", d:"시립음악센터", f:{ "시기":"2023", "곳":"시립음악센터", "대상":"청소년", "내용":"영상 제작 워크숍" }, photos:["01","02"] },
   ]},
 ];
+/* 편집 모드(?edit): 이 브라우저에 저장해 둔 편집본이 있으면 바꿔 끼움 — tools/edit.js */
+if (window.EDIT) { EDIT.load(DATA); window.__DATA = DATA; }
 
 /* ───────── 그리기 ───────── */
 const esc = s => String(s ?? "");
@@ -428,7 +431,7 @@ function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   if (!BYID[h]) work.innerHTML = "";   // 작품 페이지를 떠나면 게임·영상(카메라 포함)을 끔
   if (h.startsWith("tag/")) { restoreHome = false; renderTag(h.slice(4)); show("tag"); mark(""); window.scrollTo(0, 0); return; }
-  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); fitFixed(); galInit(); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
+  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); if (window.EDIT) EDIT.work(BYID[h]); show("work"); fitFixed(); galInit(); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
   if (h === "about") { restoreHome = false; show("about"); mark("about"); window.scrollTo(0, 0); return; }
   /* 상위 항목(#film 등)을 누르면 그 항목만, 이름(주소 없음)을 누르면 전부 */
   const sec = DATA.some(s => s.id === h) ? h : "";
@@ -508,7 +511,7 @@ window.history.scrollRestoration = "manual";
 const EN = /[A-Za-z0-9][A-Za-z0-9 .,:;!?&'’"“”\/()\[\]+#@*%=_–—-]*/g;
 function tightenEN(root){
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
-    !/[A-Za-z0-9]/.test(n.nodeValue) || n.parentNode.closest("script,style,iframe,.en") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    !/[A-Za-z0-9]/.test(n.nodeValue) || n.parentNode.closest("script,style,iframe,textarea,.en,.ed-form,.ed-bar") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n => {
     const t = n.nodeValue, frag = document.createDocumentFragment(); let last = 0;

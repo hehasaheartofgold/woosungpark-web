@@ -2,14 +2,15 @@
 /* 포트폴리오 내용 ↔ 노트(마크다운)
    node tools/content.js export <노트.md>   index.html 내용 → 노트로 쓰기
    node tools/content.js import <노트.md>   노트 → index.html의 DATA·about 바꾸기
+   node tools/content.js apply <노트.md> <편집.json>   사이트 편집 모드(?edit)에서 내보낸 파일 → 노트 작품 부분 고쳐 쓰고 import
    노트 형식은 노트 맨 위 설명 참고. */
 "use strict";
 const fs = require("fs"), path = require("path");
 const HTML = path.join(__dirname, "..", "index.html");
 const WORK = path.join(__dirname, "..", "images", "work");   // 작품별 사진 폴더: thumb.jpg + 01.jpg, 02.mp4 …
-const [, , cmd, notePath] = process.argv;
-if (!["export", "import"].includes(cmd) || !notePath) {
-  console.error("사용: node tools/content.js export|import <노트.md>"); process.exit(1);
+const [, , cmd, notePath, editPath] = process.argv;
+if (!["export", "import", "apply"].includes(cmd) || !notePath || (cmd === "apply" && !editPath)) {
+  console.error("사용: node tools/content.js export|import <노트.md>  /  apply <노트.md> <편집.json>"); process.exit(1);
 }
 const html = fs.readFileSync(HTML, "utf8");
 const D0 = html.indexOf("const DATA = ["), D1 = html.indexOf("\n];", D0) + 3;
@@ -55,11 +56,24 @@ woosungpark.xyz에 나오는 글을 여기서 고친다. 고친 뒤 Claude에게
   ab.facts.forEach(([k, v]) => out.push(`- ${k}: ${v}`));
   ab.links.forEach(([n, u]) => out.push(`- 링크: ${n} | ${u}`));
   out.push("");
+  out.push(...sectionsMd(DATA));
+  fs.writeFileSync(notePath, out.join("\n"));
+  console.log(`노트로 씀: ${notePath} (항목 ${DATA.length}, 작품 ${DATA.reduce((n, s) => n + s.items.length, 0)})`);
+}
+/* 항목·작품 부분(## 항목 {#주소} …)을 노트 글로 */
+function sectionsMd(DATA) {
+  const out = [];
   for (const s of DATA) {
     out.push(`## ${s.title} {#${s.id}}`, `칸: ${s.fields.join(", ")}`);
     if (s.intro) out.push(`소개: ${s.intro}`);
     out.push("");
-    for (const it of s.items) {
+    for (const it of s.items) out.push(...itemMd(it));
+  }
+  return out;
+}
+/* 작품 하나 → ### 덩어리 (끝에 빈 줄) */
+function itemMd(it) {
+  const out = [];
       out.push(`### ${it.t}`);
       const line = (k, v) => out.push(`- ${k}: ${v}`);
       if (it.y != null) line(L.y, it.y);
@@ -78,10 +92,7 @@ woosungpark.xyz에 나오는 글을 여기서 고친다. 고친 뒤 Claude에게
       (it.ref || []).forEach(([n, u]) => line(L.ref, `${n} | ${u}`));
       if (it.id) line(L.id, it.id);
       out.push("");
-    }
-  }
-  fs.writeFileSync(notePath, out.join("\n"));
-  console.log(`노트로 씀: ${notePath} (항목 ${DATA.length}, 작품 ${DATA.reduce((n, s) => n + s.items.length, 0)})`);
+  return out;
 }
 
 /* ───── import ───── */
@@ -193,4 +204,31 @@ ${about.links.map(([n, u]) => `    <li><a href="${u}"${/^https?:/.test(u) ? ' ta
   fs.writeFileSync(HTML, out);
   console.log(`index.html에 반영: 항목 ${DATA.length}, 작품 ${DATA.reduce((n, s) => n + s.items.length, 0)}`);
 }
-cmd === "export" ? doExport() : doImport();
+/* ───── apply: 편집 모드에서 내보낸 JSON → 노트의 항목 부분만 새로 쓰기(머리말·about은 그대로) → import ───── */
+function doApply() {
+  const j = JSON.parse(fs.readFileSync(editPath, "utf8"));
+  const E = Array.isArray(j) ? j : j.data;
+  if (!Array.isArray(E) || !E.every(s => s && s.id && Array.isArray(s.items))) { console.error("편집 파일 모양이 이상함 — 중단"); process.exit(1); }
+  const md = fs.readFileSync(notePath, "utf8"), before = parseNote(md).DATA;
+  if (before.length !== E.length || before.some((s, i) => s.id !== E[i].id || s.items.length !== E[i].items.length)) { console.error("노트와 편집 파일의 항목·작품 구성이 다름(그새 노트가 바뀜?) — 중단"); process.exit(1); }
+  const norm = o => JSON.stringify(o, (k, v) => k === "photos" ? undefined : (v && typeof v === "object" && !Array.isArray(v)) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
+  /* 노트를 줄 단위로 훑어 ### 덩어리 위치를 찾고, 바뀐 작품 덩어리만 새 글로 바꿈 (나머지 줄은 손대지 않음) */
+  const lines = md.split("\n"), blocks = []; let si = -1, ii = -1, cur = null, inSec = false;
+  lines.forEach((l, n) => {
+    if (/^## .+\{#[\w-]+\}\s*$/.test(l)) { if (cur) cur.end = n; cur = null; si++; ii = -1; inSec = true; return; }
+    if (/^## /.test(l)) { if (cur) cur.end = n; cur = null; inSec = false; return; }
+    if (inSec && /^### /.test(l)) { if (cur) cur.end = n; ii++; cur = { si, ii, start: n, end: lines.length }; blocks.push(cur); }
+  });
+  const names = [];
+  for (const bl of blocks.slice().reverse()) {
+    const it = E[bl.si].items[bl.ii], o = before[bl.si].items[bl.ii];
+    if (norm(it) === norm(o)) continue;
+    names.unshift(`${E[bl.si].title} › ${it.t}`);
+    const keep = { ...it }; if (o.photos) keep.photos = o.photos; else delete keep.photos;   // 사진은 폴더가 정본
+    lines.splice(bl.start, bl.end - bl.start, ...itemMd(keep));
+  }
+  fs.writeFileSync(notePath, lines.join("\n"));
+  console.log(`노트에 편집 반영: ${names.length}개 작품${names.length ? "\n  - " + names.join("\n  - ") : ""}`);
+  doImport();
+}
+cmd === "export" ? doExport() : cmd === "apply" ? doApply() : doImport();
