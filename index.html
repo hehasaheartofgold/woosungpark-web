@@ -422,18 +422,18 @@ function route(){
     if (!AboutCard.isOpen()) { underMark = marked; AboutCard.open().catch(() => { routeTo("about"); }); }
     mark("about"); return;
   }
-  if (window.AboutCard && AboutCard.isOpen()) { AboutCard.close(); if (h === under) { mark(underMark); aboutDirect = false; return; } }
+  if (window.AboutCard && (AboutCard.isOpen() || AboutCard.active())) { AboutCard.close(); if (h === under) { mark(underMark); aboutDirect = false; return; } }
   aboutDirect = false; under = h; routeTo(h);
 }
 const closeAbout = () => {
-  if (!window.AboutCard || !AboutCard.isOpen()) return;
+  if (!window.AboutCard || location.hash !== "#about") return;
   if (aboutDirect) { history.replaceState(null, "", location.pathname + location.search + (under ? "#" + under : "")); route(); }
   else history.back();
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeAbout(); });
 document.addEventListener("click", e => {
-  if (!window.AboutCard || !AboutCard.isOpen() || AboutCard.inCard(e.target)) return;
-  if (e.target.closest('nav a[data-id="about"]')) { e.preventDefault(); closeAbout(); return; }
+  if (!window.AboutCard || location.hash !== "#about" || AboutCard.inCard(e.target)) return;
+  if (e.target.closest('nav a[data-id="about"]')) { e.preventDefault(); e.stopPropagation(); closeAbout(); return; }   // 소개를 다시 누르면 닫힘
   if (!e.target.closest("a,[data-tag],button")) closeAbout();   // 빈 곳을 누르면 닫힘(링크는 그대로 이동)
 });
 function routeTo(h){

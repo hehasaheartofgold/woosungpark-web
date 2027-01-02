@@ -4,10 +4,10 @@
    내용은 #about(숨김) 안의 사진·이름·소개·링크를 그대로 복사 — 글은 노트 「포트폴리오 웹사이트 내용」 about에서. */
 (function () {
   const MATTER = "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js";
-  const ROPE_K = 0.000045;   // 줄 탄성(작을수록 더 늘어남 — 지금은 카드 무게에 20px쯤 늘어남)
-  const ROPE_DAMP = 0.00025; // 줄 감쇠(클수록 덜 출렁임)
+  const ROPE_K = 0.00025;    // 줄 탄성(작을수록 더 늘어남 — 지금은 카드 무게에 4px쯤, 끌면 조금)
+  const ROPE_DAMP = 0.0011;  // 줄 감쇠(클수록 덜 출렁임)
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let loading = null, st = null;
+  let loading = null, st = null, want = false;   // want: 열라고 한 상태(불러오는 중에 닫으면 안 열림)
 
   const css = document.createElement("style");
   css.textContent = `
@@ -37,9 +37,11 @@
   };
 
   async function open() {
+    want = true;
     if (st && !st.closing) return;
     if (st) destroy();
     await loadMatter();
+    if (!want) return;
     const { Engine, Bodies, Body, Composite, Vector } = Matter;
     const src = document.getElementById("about");
     const layer = document.createElement("div"); layer.className = "ab-layer";
@@ -49,6 +51,7 @@
     card.style.visibility = "hidden";
     layer.appendChild(card); document.body.appendChild(layer);
     const img = card.querySelector("img"); if (img) await (img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+    if (!want) { layer.remove(); return; }
     const w = card.offsetWidth, h = card.offsetHeight;
     const a = anchor(), L = Math.max(60, Math.min(150, innerHeight - a.y - h - 40));
     const engine = Engine.create(); engine.gravity.y = 1;
@@ -67,7 +70,7 @@
       const dv = Vector.sub(target, p), d = Vector.magnitude(dv);
       if (d <= slack || d === 0) return;
       const u = Vector.div(dv, d), v = velAt(p), m = body.mass;
-      const stretch = d - slack, kk = k * (stretch > 180 ? 1 + (stretch - 180) / 25 : 1);   // 너무 늘어나면 점점 단단하게
+      const stretch = d - slack, kk = k * (stretch > 40 ? 1 + (stretch - 40) / 20 : 1);   // 너무 늘어나면 점점 단단하게
       const f = kk * stretch * m - c * m * Vector.dot(v, u);
       Body.applyForce(body, p, Vector.mult(u, Math.max(f, -kk * stretch * m)));
     };
@@ -111,11 +114,15 @@
   }
 
   function close() {
+    want = false;
     if (!st || st.closing) return;
     const { Body } = Matter;
-    st.closing = true; st.grab = null;                             // 줄이 끊김(더는 안 당김)
+    st.closing = true; st.grab = null;                             // 줄이 끊김(더는 안 당김) → 툭 떨어지며 사라짐
     st.path.setAttribute("d", ""); st.card.style.pointerEvents = "none";
+    Body.setVelocity(st.body, { x: st.body.velocity.x, y: Math.max(st.body.velocity.y, 8) });
     Body.setAngularVelocity(st.body, (Math.random() - 0.5) * 0.08);
+    st.card.style.transition = "opacity .4s"; st.card.style.opacity = "0"; st.pin.style.opacity = "0";
+    const me = st; setTimeout(() => { if (st === me) destroy(); }, 450);
     document.body.classList.remove("about-open");
     if (reduce) destroy();
   }
@@ -126,5 +133,5 @@
   }
   addEventListener("resize", () => { if (st && !st.closing) st.A = anchor(); });
 
-  window.AboutCard = { open, close, isOpen: () => !!st && !st.closing, inCard: el => !!(st && st.card.contains(el)) };
+  window.AboutCard = { open, close, active: () => want, isOpen: () => !!st && !st.closing, inCard: el => !!(st && st.card.contains(el)) };
 })();
