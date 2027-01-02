@@ -14,17 +14,17 @@
   .ab-layer{position:fixed;inset:0;z-index:40;pointer-events:none}
   .ab-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ab-card{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
-    width:min(330px,78vw);box-sizing:border-box;padding:30px 24px 20px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
-    box-shadow:0 0 22px 4px var(--glow, rgba(255,90,31,.22));font-size:19px;line-height:1.5;will-change:transform}
+    width:min(297px,78vw);box-sizing:border-box;padding:27px 21.6px 18px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
+    box-shadow:0 0 22px 4px var(--glow, rgba(255,90,31,.22));font-size:17.1px;line-height:1.5;will-change:transform}
   .ab-card.drag{cursor:grabbing}
   .ab-card .hole{position:absolute;top:10px;left:50%;width:9px;height:9px;margin-left:-5.5px;border:1.5px solid var(--line);border-radius:50%;background:var(--bg)}
-  .ab-card .profile{display:block;width:120px;height:auto;border-radius:8px;margin:0 0 14px;pointer-events:none}
-  .ab-card h1{font-size:30px;margin:0 0 12px;line-height:1.1}
-  .ab-card h1 span{display:block;font-size:17px;color:var(--dim);margin-top:4px}
+  .ab-card .profile{display:block;width:108px;height:auto;border-radius:8px;margin:0 0 12.6px;pointer-events:none}
+  .ab-card h1{font-size:27px;margin:0 0 10.8px;line-height:1.1}
+  .ab-card h1 span{display:block;font-size:15.3px;color:var(--dim);margin-top:3.6px}
   .ab-card .about p{margin:0 0 .7em}
-  .ab-card .facts{margin:12px 0}
+  .ab-card .facts{margin:10.8px 0}
   .ab-card .facts:empty{display:none}
-  .ab-card .facts li{grid-template-columns:5.5em 1fr;gap:10px}
+  .ab-card .facts li{grid-template-columns:5.5em 1fr;gap:9px}
   .ab-card a{cursor:pointer}`;
   document.head.appendChild(css);
 
