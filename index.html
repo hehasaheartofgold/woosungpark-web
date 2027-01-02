@@ -24,7 +24,8 @@
   --fg:#111;
   --dim:#7a776f;
   --line:#111;
-  --hover:#FFE1F0;
+  --hover:#E3EAFF;        /* 태그 호버 바탕: 연파랑(2027-01-02, 원래 분홍 #FFE1F0) */
+  --hoverc:#3366FF;       /* 호버 글자색: 파랑(2027-01-02, 원래 주황 accent) */
   --accent:#FF5A1F;
   --gap:12.6px;
 }
@@ -45,7 +46,7 @@ body{
 }
 h1,h2,h3,b,strong,.top{font-weight:400}
 a{color:inherit}
-a:hover{color:var(--accent)}
+a:hover{color:var(--hoverc)}
 .mono{font-size:9.7px;letter-spacing:0}
 
 /* 한 단 — 위쪽에 이름 + 쉼표 메뉴, 아래는 페이지가 바뀜 */
@@ -105,7 +106,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .card h3{margin:0;font-size:22.7px;line-height:1.2;word-break:keep-all}
 .card .tags{font-size:14.6px;gap:6.3px 7.2px;max-width:17em}
 .card .tags span{text-decoration-thickness:2px}
-.card:hover h3{color:var(--accent)}
+.card:hover h3{color:var(--hoverc)}
 .card h3 .y,.page h2 .y{font-weight:400;color:var(--dim);font-size:.8em}
 .tags{display:flex;flex-wrap:wrap;gap:4.5px 5.4px}
 .tags span{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;line-height:1.5;white-space:nowrap}
@@ -114,7 +115,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 /* 작품 페이지 — 카드를 누르면 페이지가 바뀜 (주소 #작품) */
 .page{padding-top:19.8px;max-width:990px;margin:0 auto}
 .page .back{font-size:19.4px;display:inline-block;margin-bottom:12.6px;color:var(--dim);text-decoration:none}
-.page .back:hover{color:var(--accent)}
+.page .back:hover{color:var(--hoverc)}
 .page .cat{color:var(--dim);margin-bottom:9px}
 .page h2{font-size:38.9px;margin:0 0 16.2px;display:block}
 .page .meta{color:var(--dim);margin-bottom:16.2px}
@@ -133,7 +134,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .gal-frame.ig{aspect-ratio:400/740;max-width:100%;background:#fff}
 .gal-frame iframe{width:100%;height:100%;border:0;display:block}
 .gal-b{position:absolute;top:50%;transform:translateY(-70%);border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:19.8px;width:39.6px;height:39.6px;border-radius:50%;cursor:pointer;opacity:.85;box-shadow:0 0 10px rgba(0,0,0,.12)}
-.gal-b:hover{opacity:1;color:var(--accent)}
+.gal-b:hover{opacity:1;color:var(--hoverc)}
 .gal-b.prev{left:3.6px} .gal-b.next{right:3.6px}
 .gal-n{text-align:center;color:var(--dim);margin-top:2px}
 @media (max-width:700px){ .gal-s{height:54vh} .gal-b{display:none} }
@@ -146,7 +147,7 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .page .hero.game.lazy{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .page .hero .lazy-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .play-btn{position:relative;font:inherit;font-size:19.8px;padding:.5em 1.1em;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer;box-shadow:0 0 18px 3px var(--glow)}
-.play-btn:hover,.hero.game.lazy:hover .play-btn{color:var(--accent)}
+.play-btn:hover,.hero.game.lazy:hover .play-btn{color:var(--hoverc)}
 .page .hero.game{background:#000;aspect-ratio:var(--scr,16/9);max-height:none;width:min(100%,calc(72vh * var(--scr,1.78)));margin-left:auto;margin-right:auto}
 .page .hero img{width:100%;height:100%;object-fit:contain;display:block;background:#e4e1d7}
 .page .body{max-width:44em;font-size:20.7px}
@@ -160,11 +161,11 @@ h2 .n{font-weight:normal;color:var(--dim)}
 
 footer{margin-top:54px;color:var(--dim)}
 .en{}   /* GPZ 쓸 때:letter-spacing:-.05em;word-spacing:.1em */
-.tags span:hover{background:var(--hover)}
+.tags span:hover{background:var(--hover);color:var(--hoverc)}
 .tagname{color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
 .alltags{margin-top:63px;padding-top:14.4px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7.2px 16.2px;font-size:13px}
 .alltags span{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.22em}
-.alltags span:hover{background:var(--hover)}
+.alltags span:hover{background:var(--hover);color:var(--hoverc)}
 .alltags span.on{color:var(--fg)}
 .alltags small{color:var(--dim);font-size:.75em;margin-left:2.7px;text-decoration:none;display:inline-block}
 
