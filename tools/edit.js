@@ -1,5 +1,5 @@
 /* 편집 모드 — 주소 뒤에 ?edit 를 붙이면 켜짐 (예: woosungpark.xyz/?edit#nails, 또는 index.html?edit)
-   작품 페이지 아래에 고치는 칸이 생김: 제목·연도·한 줄·태그(추가/삭제)·세부 칸·링크.
+   작품 페이지 아래에 고치는 칸이 생김: 제목·연도·태그(추가/삭제)·글(자유롭게)·링크.
    고친 건 이 브라우저에만 저장되고(다른 사람에겐 안 보임), [내보내기]로 받은 파일을 Claude에게 알려 주면
    node tools/content.js apply <노트.md> <받은 파일.json> 으로 노트·사이트에 들어감.
    ?edit 없이 열면 이 파일은 아무 일도 안 함. */
@@ -91,9 +91,7 @@
   function renderForm(it) {
     const work = document.getElementById("work"); if (!work) return;
     const DATA = window.__DATA, si = DATA.indexOf(it._sec), ii = it._sec.items.indexOf(it);
-    const sec = it._sec, f = it.f || {};
-    const fieldNames = (sec.fields || []).map(n => n.replace("?", ""));
-    const extra = Object.keys(f).filter(k => !fieldNames.includes(k));
+    const sec = it._sec;
     const allTags = [...new Set(DATA.flatMap(s => s.items.flatMap(x => (x.tags || "").split("|").map(t => t.trim()).filter(Boolean))))].sort((a, b) => a.localeCompare(b, "ko"));
     const dups = DATA.flatMap(s => s.items.filter(x => x !== it && x.t === it.t).map(x => x));
     const E = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -108,10 +106,8 @@
       ${row("제목", inp("t", it.t))}
       ${row("연도", inp("y", it.y), "작품 페이지엔 그대로, 목록엔 연도만")}
       ${row("정렬", inp("sort", it.sort, "예: 2026.12"), "메인 순서용, 화면엔 안 나옴")}
-      ${row("한 줄", ta("d", it.d))}
       ${row("태그", `<div class="ed-tags" data-tags>${tagChips(it.tags)}<input type="text" list="ed-taglist" placeholder="태그 더하기 + Enter"></div><datalist id="ed-taglist">${allTags.map(t => `<option value="${E(t)}">`).join("")}</datalist>`, "× 로 빼기")}
-      ${(sec.fields || []).map(n => { const k = n.replace("?", ""); return row(E(k), ta("f:" + k, f[k]), n.endsWith("?") ? "비워 두면 숨김" : ""); }).join("")}
-      ${extra.map(k => row(E(k), ta("f:" + k, f[k]), "칸 목록에 없어 화면엔 안 보임")).join("")}
+      ${row("글", `<textarea data-k="text" rows="${Math.min(18, Math.max(5, String(it.text || "").split("\n").length + 2))}">${E(it.text)}</textarea>`, "빈 줄 = 문단 나눔<br>엔터 = 줄바꿈")}
       ${row("링크", `<textarea data-k="links" rows="${Math.max(1, (it.links || []).length)}" placeholder="이름 | 주소  (한 줄에 하나)">${E(linesOf(it.links))}</textarea>`, "이름 | 주소")}
       ${row("참고", `<textarea data-k="ref" rows="${Math.max(1, (it.ref || []).length)}" placeholder="이름 | 주소">${E(linesOf(it.ref))}</textarea>`, "이름 | 주소")}
       <div class="ed-act"><button class="save">저장</button><button class="undo">이 작품 원래대로</button><span class="hint">⌘/Ctrl + Enter = 저장 · 사진은 images/work/${E(it.img || "…")}/ 폴더에서</span></div>`;
@@ -131,11 +127,8 @@
       const setOrDel = (k, v) => { if (v === "" || v == null) delete x[k]; else x[k] = v; };
       setOrDel("t", val("t") || it.t);
       const y = val("y"); setOrDel("y", /^\d{4}$/.test(y) ? +y : y);
-      setOrDel("sort", val("sort")); setOrDel("d", val("d"));
+      setOrDel("sort", val("sort")); setOrDel("text", val("text"));
       setOrDel("tags", [...tagsBox.querySelectorAll(".chip")].map(c => c.dataset.t).join(" | "));
-      const nf = {};
-      [...fieldNames, ...extra].forEach(k => { const v = val("f:" + k); if (v) nf[k] = v; });
-      Object.keys(nf).length ? x.f = nf : delete x.f;
       const pairs = k => val(k).split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf("|"); return i < 0 ? [l, ""] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; });
       const L = pairs("links"), R = pairs("ref");
       L.length ? x.links = L : delete x.links; R.length ? x.ref = R : delete x.ref;

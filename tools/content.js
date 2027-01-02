@@ -18,7 +18,7 @@ const G = (html.match(/const G = "([^"]*)"/) || [])[1] || "";
 const A0 = html.indexOf("<!-- about:start -->"), A1 = html.indexOf("<!-- about:end -->");
 
 /* 작품 칸(라벨) ↔ 필드 */
-const L = { y: "연도", sort: "정렬", tags: "태그", img: "썸네일", d: "한 줄", id: "주소",
+const L = { y: "연도", sort: "정렬", tags: "태그", img: "썸네일", id: "주소",
   video: "영상", play: "임베드", fixed: "고정 크기", ratio: "화면 비율", photos: "사진", links: "링크", ref: "참고", keepImg: "사진도 보이기" };
 const BY_LABEL = Object.fromEntries(Object.entries(L).map(([k, v]) => [v, k]));
 
@@ -44,7 +44,7 @@ updated: ${new Date().toISOString().slice(0, 10)}
 woosungpark.xyz에 나오는 글을 여기서 고친다. 고친 뒤 Claude에게 "노트대로 웹 반영" 하면 이 노트를 읽어 사이트(index.html)에 넣고 올린다.
 
 **쓰는 법**
-- \`## 항목 이름 {#주소}\` = 상위 항목(Games 등). 아래 \`칸:\` 은 그 항목 작품 페이지에 나오는 칸 순서(끝에 ? = 비어 있으면 숨김).
+- \`## 항목 이름 {#주소}\` = 상위 항목(게임 등).
 - \`### 작품 제목\` 아래 \`- 라벨: 내용\` 한 줄씩. 순서를 바꾸면 그 항목 안 순서도 바뀐다(메인은 날짜순).
 - 정해진 라벨: 연도 · 정렬(메인 정렬용, 화면엔 안 나옴) · 태그(\` | \`로 구분) · 썸네일(images/ 파일 이름) · 한 줄(목록·작품 페이지 설명) · 영상(yt:아이디 / vimeo:아이디, 여러 개면 \`, \`) · 임베드(작품 페이지에서 바로 실행할 주소 — 임베드·영상이 있으면 썸네일 사진은 안 나오는데, \`사진도 보이기: 예\`면 사진을 맨 위에 같이) · 고정 크기(폭, 높이, 아래 바) · 사진(images/gal/ 파일 이름, `, `로 구분, .mp4면 영상 — 작품 페이지에서 좌우로 넘김. 순서 바꾸면 넘기는 순서도 바뀜) · 화면 비율(임베드 칸 비율, 예 1024/600 — 게임이 그 비율로 고정돼 레터박스가 생길 때) · 주소(작품 페이지 #주소) · 링크 / 참고(\`이름 | 주소\`, 여러 줄 가능)
 - 그 밖의 라벨(플레이, 조작, 도구 …)은 작품 페이지 칸 내용. 칸 목록에 없는 라벨은 안 보인다.
@@ -64,7 +64,7 @@ woosungpark.xyz에 나오는 글을 여기서 고친다. 고친 뒤 Claude에게
 function sectionsMd(DATA) {
   const out = [];
   for (const s of DATA) {
-    out.push(`## ${s.title} {#${s.id}}`, `칸: ${s.fields.join(", ")}`);
+    out.push(`## ${s.title} {#${s.id}}`);
     if (s.intro) out.push(`소개: ${s.intro}`);
     out.push("");
     for (const it of s.items) out.push(...itemMd(it));
@@ -80,8 +80,6 @@ function itemMd(it) {
       if (it.sort) line(L.sort, it.sort);
       if (it.tags) line(L.tags, it.tags);
       if (it.img) line(L.img, it.img);
-      if (it.d) line(L.d, it.d);
-      for (const [k, v] of Object.entries(it.f || {})) line(k, v);
       if (it.video) line(L.video, it.video.join(", "));
       if (it.keepImg) line(L.keepImg, "예");
       if (it.play) line(L.play, it.play);
@@ -92,6 +90,7 @@ function itemMd(it) {
       (it.ref || []).forEach(([n, u]) => line(L.ref, `${n} | ${u}`));
       if (it.id) line(L.id, it.id);
       out.push("");
+      if (it.text) out.push(it.text.trim(), "");   // 작품 글: 라벨 줄 아래 빈 줄 다음, 자유롭게
   return out;
 }
 
@@ -100,6 +99,7 @@ function parseNote(md) {
   md = md.replace(/^---\n[\s\S]*?\n---\n/, "");
   const DATA = [], about = { paras: [], facts: [], links: [] };
   let sec = null, it = null, inAbout = false;
+  const texts = new Map();
   const kv = l => { const m = l.match(/^-\s+([^:]+?):\s?(.*)$/); return m ? [m[1].trim(), m[2].trim()] : null; };
   for (const raw of md.split("\n")) {
     const l = raw.trimEnd();
@@ -115,15 +115,15 @@ function parseNote(md) {
       continue;
     }
     if (!sec) continue;
-    if ((m = l.match(/^### (.+)$/))) { it = { t: m[1].trim() }; sec.items.push(it); continue; }
+    if ((m = l.match(/^### (.+)$/))) { it = { t: m[1].trim() }; sec.items.push(it); texts.set(it, []); continue; }
     if (!it) {
       if ((m = l.match(/^칸:\s*(.*)$/))) sec.fields = m[1].split(/\s*,\s*/).filter(Boolean);
       else if ((m = l.match(/^소개:\s*(.*)$/))) sec.intro = m[1];
       continue;
     }
-    const p = kv(l); if (!p) continue;
-    const [label, v] = p, k = BY_LABEL[label];
-    if (!k) { (it.f = it.f || {})[label] = v; continue; }
+    const p = kv(l), k = p && BY_LABEL[p[0]];
+    if (!k) { texts.get(it).push(raw.replace(/\r$/, "")); continue; }   // 정해진 라벨이 아닌 줄은 전부 작품 글
+    const v = p[1];
     if (k === "y") it.y = /^\d{4}$/.test(v) ? +v : v;
     else if (k === "video") it.video = v.split(/\s*,\s*/).filter(Boolean);
     else if (k === "keepImg") { if (v && v !== "아니오") it.keepImg = true; }
@@ -132,15 +132,15 @@ function parseNote(md) {
     else if (k === "links" || k === "ref") { const i = v.indexOf("|"); (it[k] = it[k] || []).push([v.slice(0, i).trim(), v.slice(i + 1).trim()]); }
     else it[k] = v;
   }
+  texts.forEach((ls, x) => { const t = ls.join("\n").trim(); if (t) x.text = t; });
   return { DATA, about };
 }
 const J = v => JSON.stringify(v);
 function itemJs(it) {
-  const order = ["t", "tags", "y", "sort", "img", "video", "d", "f", "keepImg", "play", "fixed", "ratio", "photos", "links", "ref", "id"];
+  const order = ["t", "tags", "y", "sort", "img", "video", "text", "keepImg", "play", "fixed", "ratio", "photos", "links", "ref", "id"];
   const parts = order.filter(k => it[k] != null).map(k => {
     let v = it[k];
-    if (k === "f") v = "{ " + Object.entries(v).map(([a, b]) => `${J(a)}:${J(b)}`).join(", ") + " }";
-    else if (k === "links" || k === "ref") v = "[" + v.map(([n, u]) => `[${J(n)},${J(u)}]`).join(",") + "]";
+    if (k === "links" || k === "ref") v = "[" + v.map(([n, u]) => `[${J(n)},${J(u)}]`).join(",") + "]";
     else if (k === "video" || k === "fixed" || k === "photos") v = J(v);
     else v = typeof v === "string" ? J(v) : v;
     return `${k}:${v}`;
@@ -157,13 +157,14 @@ function folderPhotos(img) {
 }
 /* 노트의 '- 사진:' 줄을 폴더 내용으로 고쳐 쓰기 (### 순서 = 작품 순서) */
 function syncNotePhotos(md, items) {
-  const lines = md.split("\n"), out = []; let k = -1, inItem = false, wrote = false;
-  const flush = () => { if (inItem && !wrote && items[k] && items[k].photos && items[k].photos.length) { while (out.length && out[out.length - 1] === "") out.pop(); out.push("- 사진: " + items[k].photos.join(", "), ""); } };
+  const lines = md.split("\n"), out = []; let k = -1, inItem = false, wrote = false, labelEnd = 0;
+  const flush = () => { if (inItem && !wrote && items[k] && items[k].photos && items[k].photos.length) out.splice(labelEnd, 0, "- 사진: " + items[k].photos.join(", ")); };
   for (const l of lines) {
-    if (/^### /.test(l) && !/^## about/.test(l)) { flush(); k++; inItem = true; wrote = false; out.push(l); continue; }
+    if (/^### /.test(l)) { flush(); k++; inItem = true; wrote = false; out.push(l); labelEnd = out.length; continue; }
     if (/^## /.test(l)) { flush(); inItem = false; out.push(l); continue; }
-    if (inItem && /^-\s+사진:/.test(l)) { wrote = true; const p = items[k].photos; if (p && p.length) out.push("- 사진: " + p.join(", ")); continue; }
+    if (inItem && /^-\s+사진:/.test(l)) { wrote = true; const p = items[k].photos; if (p && p.length) out.push("- 사진: " + p.join(", ")); labelEnd = out.length; continue; }
     out.push(l);
+    if (inItem) { const m = l.match(/^-\s+([^:]+?):/); if (m && BY_LABEL[m[1].trim()]) labelEnd = out.length; }
   }
   flush();
   return out.join("\n");
@@ -180,7 +181,7 @@ function doImport() {
   if (changed) console.log(`폴더 기준으로 사진 목록 바뀐 작품: ${changed}`);
   if (!DATA.length) { console.error("노트에서 항목을 못 찾음 — 중단"); process.exit(1); }
   const js = "const DATA = [\n" + DATA.map(s =>
-    `  { id:${J(s.id)}, title:${J(s.title)},\n    fields:${J(s.fields)},` + (s.intro ? `\n    intro:${J(s.intro)},` : "") +
+    `  { id:${J(s.id)}, title:${J(s.title)},` + (s.intro ? `\n    intro:${J(s.intro)},` : "") +
     "\n    items:[\n" + s.items.map(itemJs).join("\n") + "\n  ]},").join("\n") + "\n];";
   let out = html.slice(0, D0) + js + html.slice(D1);
   if (A0 > -1 && A1 > -1 && (about.paras.length || about.facts.length || about.links.length)) {

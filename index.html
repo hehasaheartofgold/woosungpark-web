@@ -142,11 +142,6 @@ h2 .n{font-weight:normal;color:var(--dim)}
 .page .tags{margin:6px 0 16px;font-size:17.3px}
 .page .hero img{box-shadow:none}
 .page .hero{box-shadow:0 0 22px 4px var(--glow)}
-.page .info{display:grid;grid-template-columns:7.5em 1fr;gap:10px 18px;margin:0 0 20px}
-.page .info dt{color:var(--dim)}
-.page .info dd{margin:0}
-.page .info dd.none{color:var(--dim)}
-@media (max-width:820px){ .page .info{grid-template-columns:1fr;gap:2px} .page .info dd{margin-bottom:10px} }
 .page .go{margin:0;padding:0;list-style:none;font-size:23px}
 .page .go li::before{content:"→ "}
 @media (max-width:820px){ .page h2{font-size:34.6px} }
@@ -203,76 +198,69 @@ footer{margin-top:60px;color:var(--dim)}
    작품을 더하거나 고칠 때는 여기만 손보면 된다.
    img: images/work/ 안 작품 폴더 이름 — 그 폴더의 thumb.jpg가 썸네일, 나머지(01.jpg, 02.mp4 …)가 넘기는 사진 (없으면 빈 칸)
    links: [["이름","주소"], ...]
-   fields: 항목마다 세부 패널에 나오는 칸 이름(같은 항목은 같은 양식). 이름 끝에 ? = 내용 없으면 숨김, 없으면 '—'
-   f: 작품별 칸 내용 { 칸 이름: 내용 } · ref: 세부 패널에만 나오는 참고 링크
+   text: 작품 페이지 글(양식 없는 자유 글 — 빈 줄 = 문단, 줄바꿈 = 줄바꿈) · ref: 작품 페이지에만 나오는 참고 링크
+   글은 볼트 노트 「포트폴리오 웹사이트 내용」에서 고치고 tools/content.js import (또는 ?edit 편집 모드)
 */
 const G = "https://hehasaheartofgold.github.io/";
 
 const DATA = [
   { id:"game", title:"게임",
-    fields:["플레이","조작","도구","선보인 곳","덧붙임?"],
     items:[
-    { t:"손톱 뜯는 게임", tags:"설치 | 웹 | ml5.js", y:2026, sort:"2026.12", img:"nails", d:"손톱 뜯는걸 좋아하는 사람들을 위한 게임", f:{ "플레이":"입을 크게 벌렸다 다물어 손톱 뜯기.", "조작":"카메라로 입 인식 · 푸시 버튼", "도구":"오락기 · 웹 ml5" }, photos:["01","03","05","07","08","10","11"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/nails/"]] },
-    { t:"별똥별을 좇는 게임", tags:"설치 | Arduino | 웹", y:2026, sort:"2026.12", img:"stargaze", video:["yt:3GA3UxfnahY"], d:"밤하늘의 별똥별을 손으로 따라가기", f:{ "조작":"장갑 센서 (웹: 마우스 왼쪽 버튼을 누르고 있으면 손끝)", "도구":"Godot · 천장 화면" }, photos:["01","02","04","06","10.mp4","C3599-0014","C3601-0013"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/stargaze/"]] },
-    { t:"세상에서 가장 편안한 게임", tags:"설치", y:2026, sort:"2026.12", img:"sofa", d:"소파가 컨트롤러가 된다면?", f:{ "매체":"Godot · 라즈베리파이", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" }, ratio:"1024/600", photos:["01","02","03","05","06","08","09","C3587-0010","C3590-0005","C3591-0009","C3592-0011","C3595-0006"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/sofa/"]] },
-    { t:"시지프스가 되는 게임", tags:"설치 | Arduino | 웹", y:2026, sort:"2026.12", img:"sisyphus", d:"진짜 무게를 들어야 바위가 굴러간다", f:{ "플레이":"진짜 무게를 들어야 바위가 굴러간다.", "조작":"무게(케틀벨) 센서", "도구":"Unity", "선보인 곳":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026) · hyukoh flea market - losing day with friends (2026, 변주 버전)" }, photos:["02","04","06.mp4","C3588-0007","C3589-0008"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/sisyphus/"]] },
-    { t:"박우성의 대모험", tags:"웹 | Atari ST", y:2025, img:"adventure", video:["yt:qFIXHqEC46I"], d:"비자 서류를 GPT로 물리치는 슈터", f:{ "플레이":"비자 서류를 GPT로 물리치는 슈팅 게임.", "조작":"← → 이동 · Space 공격·확인 (게임 화면을 한 번 클릭하면 소리 켜짐)", "도구":"C · Atari 1040ST" }, play:"https://hehasaheartofgold.github.io/adventure/play.html", links:[["웹 버전 페이지","https://hehasaheartofgold.github.io/adventure/"]] },
-    { t:"Take Your Seat", tags:"웹", y:2025, img:"takeyourseat", d:"왼손잡이의 식당 자리 찾기 3D 플랫포머", f:{ "플레이":"왼손잡이가 식당에서 편한 자리를 찾아가는 3D 플랫포머.", "도구":"Godot · Blender", "선보인 곳":"하자센터 디지털 작업장 〈메타포 정원〉 (2025)" }, links:[["웹에서 하기","https://hehasaheartofgold.github.io/take-your-seat/"],["itch.io","https://9499pp.itch.io/take-your-seat"]] },
-    { t:"Woosung World", tags:"가상현실", y:2025, video:["yt:qMZxZnUaW84"], d:"크기가 뒤섞인 사물로 만든 VR 플랫포머", f:{ "플레이":"크기가 뒤섞인 사물들 사이를 건너는 VR 플랫포머.", "조작":"VR 컨트롤러", "도구":"Unity · Oculus Quest" } },
-    { t:"벙거지꾼", y:2024, img:"buckethat", d:"벙거지꾼이 되어 우편을 배달하세요.", f:{ "도구":"Unity", "선보인 곳":"국립한글박물관 협업 (중력과 빛 스튜디오)" }, play:"https://html-classic.itch.zone/html/10525667/BHG_web2/index.html", fixed:[1920,1080,38], links:[["itch.io","https://9499pp.itch.io/postofficer"]] },
+    { t:"손톱 뜯는 게임", tags:"설치 | 웹 | ml5.js", y:2026, sort:"2026.12", img:"nails", text:"손톱 뜯는걸 좋아하는 사람들을 위한 게임\n\n플레이: 입을 크게 벌렸다 다물어 손톱 뜯기.\n조작: 카메라로 입 인식 · 푸시 버튼\n도구: 오락기 · 웹 ml5", photos:["01","03","05","07","08","10","11"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/nails/"]] },
+    { t:"별똥별을 좇는 게임", tags:"설치 | Arduino | 웹", y:2026, sort:"2026.12", img:"stargaze", video:["yt:3GA3UxfnahY"], text:"밤하늘의 별똥별을 손으로 따라가기\n\n조작: 장갑 센서 (웹: 마우스 왼쪽 버튼을 누르고 있으면 손끝)\n도구: Godot · 천장 화면", photos:["01","02","04","06","10.mp4","C3599-0014","C3601-0013"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/stargaze/"]] },
+    { t:"세상에서 가장 편안한 게임", tags:"설치", y:2026, sort:"2026.12", img:"sofa", text:"소파가 컨트롤러가 된다면?\n\n선보인 곳: 《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)\n매체: Godot · 라즈베리파이", ratio:"1024/600", photos:["01","02","03","05","06","08","09","C3587-0010","C3590-0005","C3591-0009","C3592-0011","C3595-0006"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/sofa/"]] },
+    { t:"시지프스가 되는 게임", tags:"설치 | Arduino | 웹", y:2026, sort:"2026.12", img:"sisyphus", text:"진짜 무게를 들어야 바위가 굴러간다\n\n플레이: 진짜 무게를 들어야 바위가 굴러간다.\n조작: 무게(케틀벨) 센서\n도구: Unity\n\n선보인 곳: 《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026) · hyukoh flea market - losing day with friends (2026, 변주 버전)", photos:["02","04","06.mp4","C3588-0007","C3589-0008"], links:[["웹에서 하기","https://hehasaheartofgold.github.io/sisyphus/"]] },
+    { t:"박우성의 대모험", tags:"웹 | Atari ST", y:2025, img:"adventure", video:["yt:qFIXHqEC46I"], text:"비자 서류를 GPT로 물리치는 슈터\n\n플레이: 비자 서류를 GPT로 물리치는 슈팅 게임.\n조작: ← → 이동 · Space 공격·확인 (게임 화면을 한 번 클릭하면 소리 켜짐)\n도구: C · Atari 1040ST", play:"https://hehasaheartofgold.github.io/adventure/play.html", links:[["웹 버전 페이지","https://hehasaheartofgold.github.io/adventure/"]] },
+    { t:"Take Your Seat", tags:"웹", y:2025, img:"takeyourseat", text:"왼손잡이의 식당 자리 찾기 3D 플랫포머\n\n플레이: 왼손잡이가 식당에서 편한 자리를 찾아가는 3D 플랫포머.\n도구: Godot · Blender\n선보인 곳: 하자센터 디지털 작업장 〈메타포 정원〉 (2025)", links:[["웹에서 하기","https://hehasaheartofgold.github.io/take-your-seat/"],["itch.io","https://9499pp.itch.io/take-your-seat"]] },
+    { t:"Woosung World", tags:"가상현실", y:2025, video:["yt:qMZxZnUaW84"], text:"크기가 뒤섞인 사물로 만든 VR 플랫포머\n\n플레이: 크기가 뒤섞인 사물들 사이를 건너는 VR 플랫포머.\n조작: VR 컨트롤러\n도구: Unity · Oculus Quest" },
+    { t:"벙거지꾼", y:2024, img:"buckethat", text:"벙거지꾼이 되어 우편을 배달하세요.\n\n도구: Unity\n선보인 곳: 국립한글박물관 협업 (중력과 빛 스튜디오)", play:"https://html-classic.itch.zone/html/10525667/BHG_web2/index.html", fixed:[1920,1080,38], links:[["itch.io","https://9499pp.itch.io/postofficer"]] },
   ]},
   { id:"interactive", title:"인터랙티브 미디어",
-    fields:["종류","내용","도구","공개"],
     items:[
-    { t:"박우성의 비밀", tags:"웹 | ml5.js", y:2026, sort:"2026.12", img:"secret", d:"몰래 보세요", f:{ "종류":"웹 인터랙션", "내용":"정면으로는 안 보이고 주변 시야로만 보이는 비밀을 훔쳐본다.", "도구":"웹 · ml5.js", "공개":"《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)" }, links:[["웹에서 하기","https://hehasaheartofgold.github.io/secret/"]] },
-    { t:"todotodo", tags:"앱", y:2026, d:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱", f:{ "종류":"맥 메뉴바 앱", "내용":"할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱", "도구":"Swift · SwiftUI" }, links:[["GitHub","https://github.com/hehasaheartofgold/ToDoToDo"]] },
-    { t:"Body Language / Hand Language", tags:"웹 | ml5.js | p5.js", y:2025, d:"몸과 손을 따라붙는 한국어, 닿지 못하는 프랑스어", f:{ "종류":"웹 인터랙션", "내용":"몸과 손을 따라붙는 한국어, 닿지 못하는 프랑스어", "도구":"p5.js · ml5.js", "공개":"ESAD Orléans (2025)" }, play:"https://hehasaheartofgold.github.io/Body-Language/", links:[["새 창에서 열기","https://hehasaheartofgold.github.io/Body-Language/"]] },
-    { t:"Key Generator", tags:"웹 | p5.js", y:2025, d:"프랑스 열쇠를 만들고 던지는 생성기 3종", f:{ "종류":"웹 생성기 3종", "내용":"프랑스 열쇠를 만들고 던지는 생성기", "도구":"p5.js · Matter.js", "공개":"ESAD Orléans (2025)" }, play:"https://hehasaheartofgold.github.io/Keygen-2/", links:[["KeyGen","https://hehasaheartofgold.github.io/KeyGen/"],["Key-custom","https://hehasaheartofgold.github.io/Key-custom/"],["Keygen-2","https://hehasaheartofgold.github.io/Keygen-2/"]] },
+    { t:"박우성의 비밀", tags:"웹 | ml5.js", y:2026, sort:"2026.12", img:"secret", text:"몰래 보세요\n\n종류: 웹 인터랙션\n내용: 정면으로는 안 보이고 주변 시야로만 보이는 비밀을 훔쳐본다.\n도구: 웹 · ml5.js\n공개: 《파티파티: 아마 가능할 거야 Probably Possible》 — 〈박우성의 대모험〉 (2026)", links:[["웹에서 하기","https://hehasaheartofgold.github.io/secret/"]] },
+    { t:"todotodo", tags:"앱", y:2026, text:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱\n\n종류: 맥 메뉴바 앱\n내용: 할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱\n도구: Swift · SwiftUI", links:[["GitHub","https://github.com/hehasaheartofgold/ToDoToDo"]] },
+    { t:"Body Language / Hand Language", tags:"웹 | ml5.js | p5.js", y:2025, text:"몸과 손을 따라붙는 한국어, 닿지 못하는 프랑스어\n\n종류: 웹 인터랙션\n도구: p5.js · ml5.js\n공개: ESAD Orléans (2025)", play:"https://hehasaheartofgold.github.io/Body-Language/", links:[["새 창에서 열기","https://hehasaheartofgold.github.io/Body-Language/"]] },
+    { t:"Key Generator", tags:"웹 | p5.js", y:2025, text:"프랑스 열쇠를 만들고 던지는 생성기 3종\n\n종류: 웹 생성기 3종\n내용: 프랑스 열쇠를 만들고 던지는 생성기\n도구: p5.js · Matter.js\n공개: ESAD Orléans (2025)", play:"https://hehasaheartofgold.github.io/Keygen-2/", links:[["KeyGen","https://hehasaheartofgold.github.io/KeyGen/"],["Key-custom","https://hehasaheartofgold.github.io/Key-custom/"],["Keygen-2","https://hehasaheartofgold.github.io/Keygen-2/"]] },
   ]},
   { id:"product", title:"제품",
-    fields:["종류","내용","도구","선보인 곳"],
     items:[
-    { t:"todotodo", tags:"앱", y:2026, d:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱", f:{ "종류":"맥 메뉴바 앱", "내용":"할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱", "도구":"Swift · SwiftUI" }, links:[["GitHub","https://github.com/hehasaheartofgold/ToDoToDo"]] },
-    { t:"Focus Booster", tags:"오브제", y:2024, img:"focus", video:["yt:dip9Afo-dNc"], d:"집중력을 올려 준다는 오브제와 그 사용 설명서 영상", f:{ "종류":"오브제 + 안내 영상", "내용":"집중력을 올려 준다는 오브제와 그 사용 설명서 영상 〈Manual for Focus Booster〉", "선보인 곳":"〈시간의 집 House of Time〉 (2024, 에피소드 신촌)" } },
-    { t:"토해성사", tags:"설치 | 웹", y:2026, sort:"2026.07", img:"tohae", d:"아이패드에 적은 고백이 토마토 화면으로 ‘배출’되는 고백 부스", f:{ "종류":"고백 부스 (설치 + 웹)", "내용":"아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스", "도구":"아이패드 입력 · 아이맥 출력 · 로컬 웹 서버", "선보인 곳":"파파마파 〈토마토 니코틴〉 (2026.07.10)" }, photos:["01","02","03","04"] },
+    { t:"todotodo", tags:"앱", y:2026, text:"줄을 긋는 순간이 칼로 베기가 되는 맥 메뉴바 투두 앱\n\n종류: 맥 메뉴바 앱\n내용: 할 일에 줄을 긋는 순간이 칼로 베는 동작이 되는 투두 앱\n도구: Swift · SwiftUI", links:[["GitHub","https://github.com/hehasaheartofgold/ToDoToDo"]] },
+    { t:"Focus Booster", tags:"오브제", y:2024, img:"focus", video:["yt:dip9Afo-dNc"], text:"집중력을 올려 준다는 오브제와 그 사용 설명서 영상\n\n종류: 오브제 + 안내 영상\n내용: 집중력을 올려 준다는 오브제와 그 사용 설명서 영상 〈Manual for Focus Booster〉\n선보인 곳: 〈시간의 집 House of Time〉 (2024, 에피소드 신촌)" },
+    { t:"토해성사", tags:"설치 | 웹", y:2026, sort:"2026.07", img:"tohae", text:"아이패드에 적은 고백이 토마토 화면으로 ‘배출’되는 고백 부스\n\n종류: 고백 부스 (설치 + 웹)\n내용: 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스\n도구: 아이패드 입력 · 아이맥 출력 · 로컬 웹 서버\n선보인 곳: 파파마파 〈토마토 니코틴〉 (2026.07.10)", photos:["01","02","03","04"] },
   ]},
   { id:"vj", title:"VJ",
-    fields:["날짜","맡은 일","시스템","내용"],
     items:[
-    { t:"MOBBO Let Me Go- BIG GAME STAGE", tags:"페스티벌 | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], d:"'MOBBO Let Me Go'에서 PLAYCOLLECTIVE와 함께 BIG GAME STAGE에 VJ로 참여했습니다.", f:{ "날짜":"2026.10.10", "시스템":"TouchDesigner → Resolume Arena → LED", "내용":"playcollective 공연 무대 비주얼" }, keepImg:true },
-    { t:"파파마파: 토마토 니코틴", tags:"페스티벌 | VJ | TouchDesigner", y:"2026.07.10", img:"tomato-vj", d:"파주자유음악잔치 2026: 토마토 니코틴 공연 무대의 실시간 비주얼(VJ)", f:{ "날짜":"2026.07.10", "맡은 일":"실시간 비주얼 · VJ", "시스템":"TouchDesigner", "내용":"파파마파 〈토마토 니코틴〉 공연 비주얼. 같은 날 고백 부스 〈토해성사〉도 만듦" }, photos:["01","02","03","04","05","06","07","08"], id:"tomato-vj" },
-    { t:"산으로 간 명태", tags:"연극 | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], d:"음악극 배경 영상 제작 · VJ. 2024 강원 동계청소년올림픽 대표 공연", f:{ "날짜":"2022", "맡은 일":"배경 영상 제작 · VJ", "내용":"음악극 무대 배경 영상. 2024 강원 동계청소년올림픽 대표 공연" }, links:[["기사","https://www.kado.net/news/articleView.html?idxno=1153119"]] },
-    { t:"동해랑", tags:"연극 | VJ", y:2022, img:"donghaerang", d:"연극 무대 영상 제작 · VJ", f:{ "날짜":"2022", "맡은 일":"무대 영상 제작 · VJ", "내용":"연극 무대 영상" } },
+    { t:"MOBBO Let Me Go- BIG GAME STAGE", tags:"페스티벌 | VJ | TouchDesigner", y:"2026.10.10", img:"bigstage", video:["ig:DhPxl_ayTDu"], text:"'MOBBO Let Me Go'에서 PLAYCOLLECTIVE와 함께 BIG GAME STAGE에 VJ로 참여했습니다.\n\n날짜: 2026.10.10\n시스템: TouchDesigner → Resolume Arena → LED\n내용: playcollective 공연 무대 비주얼", keepImg:true },
+    { t:"파파마파: 토마토 니코틴", tags:"페스티벌 | VJ | TouchDesigner", y:"2026.07.10", img:"tomato-vj", text:"파주자유음악잔치 2026: 토마토 니코틴 공연 무대의 실시간 비주얼(VJ)\n\n날짜: 2026.07.10\n맡은 일: 실시간 비주얼 · VJ\n시스템: TouchDesigner\n내용: 파파마파 〈토마토 니코틴〉 공연 비주얼. 같은 날 고백 부스 〈토해성사〉도 만듦", photos:["01","02","03","04","05","06","07","08"], id:"tomato-vj" },
+    { t:"산으로 간 명태", tags:"연극 | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], text:"음악극 배경 영상 제작 · VJ. 2024 강원 동계청소년올림픽 대표 공연\n\n날짜: 2022\n맡은 일: 배경 영상 제작 · VJ\n내용: 음악극 무대 배경 영상. 2024 강원 동계청소년올림픽 대표 공연", links:[["기사","https://www.kado.net/news/articleView.html?idxno=1153119"]] },
+    { t:"동해랑", tags:"연극 | VJ", y:2022, img:"donghaerang", text:"연극 무대 영상 제작 · VJ\n\n날짜: 2022\n맡은 일: 무대 영상 제작 · VJ\n내용: 연극 무대 영상" },
   ]},
   { id:"exhibition", title:"전시",
-    fields:["기간","곳","출품작"],
     items:[
-    { t:"파티파티: 아마 가능할 거야 Probably Possible", tags:"졸업전시", y:"2026.12.19–25", img:"patipati", video:["ig:DhW3DJvSqQA"], d:"파주타이포그라피배곳(PaTI) 졸업전시", f:{ "기간":"2026.12.19–12.25, 오전 11시–오후 8시", "곳":"뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)" }, keepImg:true, play:"https://elemenopp.com/", links:[["elemenopp.com","https://elemenopp.com/"]] },
-    { t:"hyukoh flea market - losing day with friends", tags:"설치 | Arduino", y:"2026.10.09", img:"hyukoh", d:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스", f:{ "기간":"2026.10.09 (금) 오후 1–6시", "곳":"d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)", "출품작":"시지프스가 되는 게임 변주 게임 부스" }, photos:["01","02","03","04","05"] },
-    { t:"파파마파: 토마토 니코틴", tags:"페스티벌 | 설치 | 웹 | VJ | TouchDesigner", y:"2026.07.10", img:"tomato", d:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉 + 공연 VJ", f:{ "기간":"2026.07.10 (금) 오후 6시 문 엶", "곳":"서울 마포구 와우산로17길 19-9 지하1층", "출품작":"〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버) · 공연 VJ — TouchDesigner 실시간 비주얼" }, photos:["01","02","03","04","05","06","07","08.mp4"] },
-    { t:"factory2 안녕, 안녕!", tags:"아카이빙", y:2026, sort:"2026.05", img:"factory2", d:"팩토리2 파사드 해체 과정의 영상 기록", f:{ "기간":"2026", "곳":"팩토리2 (서울 서촌)", "출품작":"파사드 해체 과정 영상 기록 — 《움직이는 집 The House in Motion》" }, photos:["01","02","03","04","05","06","07","08"] },
+    { t:"파티파티: 아마 가능할 거야 Probably Possible", tags:"졸업전시", y:"2026.12.19–25", img:"patipati", video:["ig:DhW3DJvSqQA"], text:"파주타이포그라피배곳(PaTI) 졸업전시\n\n기간: 2026.12.19–12.25, 오전 11시–오후 8시\n곳: 뜨인돌 1층 · 이상집 (경기 파주시 회동길 337-9)", keepImg:true, play:"https://elemenopp.com/", links:[["elemenopp.com","https://elemenopp.com/"]] },
+    { t:"hyukoh flea market - losing day with friends", tags:"설치 | Arduino", y:"2026.10.09", img:"hyukoh", text:"혁오 플리마켓 — 시지프스가 되는 게임 변주 게임 부스\n\n기간: 2026.10.09 (금) 오후 1–6시\n곳: d&department seoul by mmmg (서울 마포구 월드컵북로5길 41, 1층)\n출품작: 시지프스가 되는 게임 변주 게임 부스", photos:["01","02","03","04","05"] },
+    { t:"파파마파: 토마토 니코틴", tags:"페스티벌 | 설치 | 웹 | VJ | TouchDesigner", y:"2026.07.10", img:"tomato", text:"파주자유음악잔치 2026: 토마토 니코틴 — 고백 부스 〈토해성사〉 + 공연 VJ\n\n기간: 2026.07.10 (금) 오후 6시 문 엶\n곳: 서울 마포구 와우산로17길 19-9 지하1층\n\n출품작: 〈토해성사〉 — 아이패드에 적은 고백이 화면으로 ‘배출’되는 고백 부스 (아이패드 입력 · 아이맥 출력, 로컬 서버) · 공연 VJ — TouchDesigner 실시간 비주얼", photos:["01","02","03","04","05","06","07","08.mp4"] },
+    { t:"factory2 안녕, 안녕!", tags:"아카이빙", y:2026, sort:"2026.05", img:"factory2", text:"팩토리2 파사드 해체 과정의 영상 기록\n\n기간: 2026\n곳: 팩토리2 (서울 서촌)\n출품작: 파사드 해체 과정 영상 기록 — 《움직이는 집 The House in Motion》", photos:["01","02","03","04","05","06","07","08"] },
   ]},
   { id:"video", title:"영상",
-    fields:["종류","맡은 일","내용","도구?","함께?","연출 의도?","상영?","스태프?"],
     items:[
-    { t:"factory2 안녕, 안녕!", tags:"아카이빙", y:2026, sort:"2026.05", img:"factory2", d:"17년 동안 팩토리2의 얼굴이던 파사드를 떼어 내는 과정의 영상 기록", f:{ "종류":"영상 기록", "맡은 일":"파사드 해체 과정 사진·영상 기록, 편집", "내용":"서촌 팩토리2 외관을 2009년부터 덮고 있던 Randi & Katrine의 《머릿속의 집 The House in Your Head》(2009–2026). 약 600장의 나무 슁글 패널을 떼어 내 기록하고 오브제로 다시 만드는 프로젝트 《움직이는 집 The House in Motion》의 첫 단계, 해체 과정을 기록했다.", "도구":"After Effects", "함께":"Factory2(홍보라) · 건축가 임태병 · PaTI 노준현, 문율, 최테오 · Randi & Katrine" }, photos:["01","02","03","04","05","06","07","08"] },
-    { t:"도깨비", tags:"애니메이션 | Blender", y:2025, img:"dokebi", video:["vimeo:1127128008"], d:"3D 애니메이션 1분 19초", f:{ "종류":"3D 애니메이션 · 1분 19초", "맡은 일":"제작", "도구":"Blender", "함께":"ESAD Orléans" } },
-    { t:"2200 in the air", tags:"가상현실 | 애니메이션 | Quill", y:2024, img:"2200", video:["vimeo:1127240429"], d:"파주↔홍대 2200번 버스 위의 생각을 그린 VR 애니메이션", f:{ "종류":"VR 애니메이션", "맡은 일":"제작", "내용":"파주와 홍대를 오가는 2200번 버스 위에서 떠오르는 생각들", "도구":"Quill" }, links:[["유튜브","https://youtu.be/J65vj0h41rI"]] },
-    { t:"imirototo 산비둘기", tags:"뮤직비디오 | 음악 | 공연", y:2024, img:"sanbidul", d:"뮤직비디오 · 라이브 영상", f:{ "종류":"뮤직비디오 · 라이브 영상", "함께":"imirototo" } },
-    { t:"노고산 젬베 클럽", tags:"음악 | 홍보", y:2024, img:"nogosan", video:["yt:fXV6_kPOPRo"], d:"홍보 영상", f:{ "종류":"홍보 영상", "함께":"노고산 젬베 클럽" } },
-    { t:"Manual for Focus Booster", tags:"안내 영상", y:2024, img:"focus", video:["yt:dip9Afo-dNc"], d:"제품 안내 영상", f:{ "종류":"제품 안내 영상", "맡은 일":"제작", "내용":"오브제 〈Focus Booster〉의 사용 설명서 영상", "함께":"전시 〈시간의 집〉" } },
-    { t:"The Gamer", tags:"애니메이션", y:2023, video:["yt:7FqDPhr2pvI"], d:"2D 애니메이션", f:{ "종류":"2D 애니메이션", "맡은 일":"제작" } },
-    { t:"산으로 간 명태", tags:"연극 | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], d:"음악극 배경 영상 (4K) — 2024 강원 동계청소년올림픽 대표 공연", f:{ "종류":"음악극 배경 영상 (4K)", "맡은 일":"영상 제작 · VJ", "내용":"2024 강원 동계청소년올림픽 대표 공연으로 오른 음악극의 무대 배경 영상" } },
-    { t:"동해랑", tags:"연극 | VJ", y:2022, img:"donghaerang", d:"연극 무대 영상", f:{ "종류":"연극 무대 영상", "맡은 일":"영상 제작 · VJ" } },
-    { t:"My Place", tags:"애니메이션 | After Effects", y:2022, img:"myplace", video:["yt:OKATkmhOqyY"], d:"모션그래픽 46초", f:{ "종류":"모션그래픽 · 46초", "맡은 일":"제작", "도구":"After Effects" } },
-    { t:"신림", tags:"독립영화 | 연출 | 편집", y:2018, img:"silim", d:"감독 박우성 · 극영화 17분 52초 · 연출 · 각본 · 편집 · 출연", f:{ "종류":"독립영화 · 극영화 · 17분 52초", "맡은 일":"연출 · 각본 · 편집 · 출연", "내용":"신림에서 함께 사는 스무 살 우성과 현우. 현우의 입시가 끝나고 이사를 앞둔 두 친구가 신림의 거리와 골목에서 보내는 평범한 시간, 그리고 조금씩 달라지는 관계.", "연출 의도":"룸메이트와의 일상을 무작정 찍던 영상에서 출발했다. 서사보다 정서를 담는 것, 친구들로만 꾸린 편안한 현장이 원칙이었다.", "상영":"제20회 대구단편영화제 국내경쟁(2019) · 제2회 제주혼듸독립영화제 경쟁(2019) · 인디포럼 12월 월례비행(2019) · 제4회 고시촌단편영화제 경쟁(2018)", "스태프":"연출·각본·편집 박우성 / 촬영 김동섭 / 동시녹음 류호철, 박준형 / 출연 박우성, 조현우, 류호철 / 포스터 김태하" } },
+    { t:"factory2 안녕, 안녕!", tags:"아카이빙", y:2026, sort:"2026.05", img:"factory2", text:"17년 동안 팩토리2의 얼굴이던 파사드를 떼어 내는 과정의 영상 기록\n\n종류: 영상 기록\n맡은 일: 파사드 해체 과정 사진·영상 기록, 편집\n\n내용: 서촌 팩토리2 외관을 2009년부터 덮고 있던 Randi & Katrine의 《머릿속의 집 The House in Your Head》(2009–2026). 약 600장의 나무 슁글 패널을 떼어 내 기록하고 오브제로 다시 만드는 프로젝트 《움직이는 집 The House in Motion》의 첫 단계, 해체 과정을 기록했다.\n\n도구: After Effects\n\n함께: Factory2(홍보라) · 건축가 임태병 · PaTI 노준현, 문율, 최테오 · Randi & Katrine", photos:["01","02","03","04","05","06","07","08"] },
+    { t:"도깨비", tags:"애니메이션 | Blender", y:2025, img:"dokebi", video:["vimeo:1127128008"], text:"3D 애니메이션 1분 19초\n\n종류: 3D 애니메이션 · 1분 19초\n맡은 일: 제작\n도구: Blender\n함께: ESAD Orléans" },
+    { t:"2200 in the air", tags:"가상현실 | 애니메이션 | Quill", y:2024, img:"2200", video:["vimeo:1127240429"], text:"파주↔홍대 2200번 버스 위의 생각을 그린 VR 애니메이션\n\n종류: VR 애니메이션\n맡은 일: 제작\n내용: 파주와 홍대를 오가는 2200번 버스 위에서 떠오르는 생각들\n도구: Quill", links:[["유튜브","https://youtu.be/J65vj0h41rI"]] },
+    { t:"imirototo 산비둘기", tags:"뮤직비디오 | 음악 | 공연", y:2024, img:"sanbidul", text:"뮤직비디오 · 라이브 영상\n\n함께: imirototo" },
+    { t:"노고산 젬베 클럽", tags:"음악 | 홍보", y:2024, img:"nogosan", video:["yt:fXV6_kPOPRo"], text:"홍보 영상\n\n함께: 노고산 젬베 클럽" },
+    { t:"Manual for Focus Booster", tags:"안내 영상", y:2024, img:"focus", video:["yt:dip9Afo-dNc"], text:"제품 안내 영상\n\n맡은 일: 제작\n내용: 오브제 〈Focus Booster〉의 사용 설명서 영상\n함께: 전시 〈시간의 집〉" },
+    { t:"The Gamer", tags:"애니메이션", y:2023, video:["yt:7FqDPhr2pvI"], text:"2D 애니메이션\n\n맡은 일: 제작" },
+    { t:"산으로 간 명태", tags:"연극 | VJ", y:2022, img:"sangan", video:["yt:KejmWOCVFoU"], text:"음악극 배경 영상 (4K) — 2024 강원 동계청소년올림픽 대표 공연\n\n종류: 음악극 배경 영상 (4K)\n맡은 일: 영상 제작 · VJ\n내용: 2024 강원 동계청소년올림픽 대표 공연으로 오른 음악극의 무대 배경 영상" },
+    { t:"동해랑", tags:"연극 | VJ", y:2022, img:"donghaerang", text:"연극 무대 영상\n\n맡은 일: 영상 제작 · VJ" },
+    { t:"My Place", tags:"애니메이션 | After Effects", y:2022, img:"myplace", video:["yt:OKATkmhOqyY"], text:"모션그래픽 46초\n\n종류: 모션그래픽 · 46초\n맡은 일: 제작\n도구: After Effects" },
+    { t:"신림", tags:"독립영화 | 연출 | 편집", y:2018, img:"silim", text:"감독 박우성 · 극영화 17분 52초 · 연출 · 각본 · 편집 · 출연\n\n종류: 독립영화 · 극영화 · 17분 52초\n맡은 일: 연출 · 각본 · 편집 · 출연\n\n내용: 신림에서 함께 사는 스무 살 우성과 현우. 현우의 입시가 끝나고 이사를 앞둔 두 친구가 신림의 거리와 골목에서 보내는 평범한 시간, 그리고 조금씩 달라지는 관계.\n\n연출 의도: 룸메이트와의 일상을 무작정 찍던 영상에서 출발했다. 서사보다 정서를 담는 것, 친구들로만 꾸린 편안한 현장이 원칙이었다.\n\n상영: 제20회 대구단편영화제 국내경쟁(2019) · 제2회 제주혼듸독립영화제 경쟁(2019) · 인디포럼 12월 월례비행(2019) · 제4회 고시촌단편영화제 경쟁(2018)\n\n스태프: 연출·각본·편집 박우성 / 촬영 김동섭 / 동시녹음 류호철, 박준형 / 출연 박우성, 조현우, 류호철 / 포스터 김태하" },
   ]},
   { id:"teaching", title:"강사 이력",
-    fields:["시기","곳","대상","내용"],
     items:[
-    { t:"크리에이터's 큐브 어린이 영상 제작 워크숍", tags:"영상 | 어린이", y:2024, img:"ws-mebong", d:"시립음악센터 × 양천구 매봉초 · 콘티부터 촬영, 상영회까지", f:{ "시기":"2024", "곳":"시립음악센터 × 양천구 매봉초", "대상":"어린이", "내용":"영상 제작 워크숍 — 콘티부터 촬영, 상영회까지" }, photos:["01","02"] },
-    { t:"음악을 다큐로 받네 청소년 영상 제작 워크숍", tags:"영상 | 청소년", y:2024, img:"ws-mv", d:"시립음악센터", f:{ "시기":"2024", "곳":"시립음악센터", "대상":"청소년", "내용":"음악을 주제로 한 다큐 영상 제작 워크숍" }, photos:["01","02"] },
-    { t:"모두 다 크리에이터 청소년 영상 제작 워크숍", tags:"영상 | 청소년", y:2023, img:"ws-creator", d:"시립음악센터", f:{ "시기":"2023", "곳":"시립음악센터", "대상":"청소년", "내용":"영상 제작 워크숍" }, photos:["01","02"] },
+    { t:"크리에이터's 큐브 어린이 영상 제작 워크숍", tags:"영상 | 어린이", y:2024, img:"ws-mebong", text:"시립음악센터 × 양천구 매봉초 · 콘티부터 촬영, 상영회까지\n\n시기: 2024\n곳: 시립음악센터 × 양천구 매봉초\n대상: 어린이\n내용: 영상 제작 워크숍 — 콘티부터 촬영, 상영회까지", photos:["01","02"] },
+    { t:"음악을 다큐로 받네 청소년 영상 제작 워크숍", tags:"영상 | 청소년", y:2024, img:"ws-mv", text:"시립음악센터\n\n시기: 2024\n대상: 청소년\n내용: 음악을 주제로 한 다큐 영상 제작 워크숍", photos:["01","02"] },
+    { t:"모두 다 크리에이터 청소년 영상 제작 워크숍", tags:"영상 | 청소년", y:2023, img:"ws-creator", text:"시립음악센터\n\n시기: 2023\n대상: 청소년\n내용: 영상 제작 워크숍", photos:["01","02"] },
   ]},
 ];
 /* 편집 모드(?edit): 이 브라우저에 저장해 둔 편집본이 있으면 바꿔 끼움 — tools/edit.js */
@@ -382,16 +370,15 @@ function renderWork(it){
     <h2>${esc(it.t)} <span class="y">(${esc(it.y)})</span></h2>
     ${hero}
     <div class="body">
-      ${it.d ? `<p>${esc(it.d)}</p>` : ""}
+      ${textHtml(it.text)}
       ${pills(it.tags)}
-      <dl class="info">${(it._sec.fields || []).map(name => {
-        const opt = name.endsWith("?"), k = name.replace("?", ""), v = (it.f || {})[k];
-        if (!v && opt) return "";
-        return `<dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v || "—"}</dd>`;
-      }).join("")}</dl>
       ${links}
     </div>`;
 }
+
+/* 작품 글(text): 정해진 칸 없이 자유 글 — 빈 줄 = 문단, 줄바꿈 = 줄바꿈 */
+const textHtml = t => String(t || "").trim().split(/\n\s*\n/).filter(Boolean)
+  .map(p => `<p>${p.trim().split("\n").join("<br>")}</p>`).join("");
 
 /* 태그 페이지: 같은 태그 작품(여러 항목에 있는 작품은 한 번만) + 전체 태그 목록 */
 const TAGS = {};
