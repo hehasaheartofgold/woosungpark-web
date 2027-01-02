@@ -19,7 +19,7 @@ const A0 = html.indexOf("<!-- about:start -->"), A1 = html.indexOf("<!-- about:e
 
 /* 작품 칸(라벨) ↔ 필드 */
 const L = { y: "연도", sort: "정렬", tags: "태그", img: "썸네일", id: "주소",
-  video: "영상", play: "임베드", fixed: "고정 크기", ratio: "화면 비율", photos: "사진", links: "링크", ref: "참고", keepImg: "사진도 보이기" };
+  video: "영상", play: "임베드", fixed: "고정 크기", ratio: "화면 비율", photos: "사진", links: "링크", ref: "참고", keepImg: "사진도 보이기", slide: "슬라이드" };
 const BY_LABEL = Object.fromEntries(Object.entries(L).map(([k, v]) => [v, k]));
 
 function loadData() {
@@ -82,6 +82,7 @@ function itemMd(it) {
       if (it.img) line(L.img, it.img);
       if (it.video) line(L.video, it.video.join(", "));
       if (it.keepImg) line(L.keepImg, "예");
+      if (it.slide) line(L.slide, "예");
       if (it.play) line(L.play, it.play);
       if (it.fixed) line(L.fixed, it.fixed.join(", "));
       if (it.ratio) line(L.ratio, it.ratio);
@@ -126,7 +127,7 @@ function parseNote(md) {
     const v = p[1];
     if (k === "y") it.y = /^\d{4}$/.test(v) ? +v : v;
     else if (k === "video") it.video = v.split(/\s*,\s*/).filter(Boolean);
-    else if (k === "keepImg") { if (v && v !== "아니오") it.keepImg = true; }
+    else if (k === "keepImg" || k === "slide") { if (v && v !== "아니오") it[k] = true; }
     else if (k === "photos") it.photos = v.split(/\s*,\s*/).filter(Boolean);
     else if (k === "fixed") it.fixed = v.split(/\s*,\s*/).map(Number);
     else if (k === "links" || k === "ref") { const i = v.indexOf("|"); (it[k] = it[k] || []).push([v.slice(0, i).trim(), v.slice(i + 1).trim()]); }
@@ -137,7 +138,7 @@ function parseNote(md) {
 }
 const J = v => JSON.stringify(v);
 function itemJs(it) {
-  const order = ["t", "tags", "y", "sort", "img", "video", "text", "keepImg", "play", "fixed", "ratio", "photos", "links", "ref", "id"];
+  const order = ["t", "tags", "y", "sort", "img", "video", "text", "keepImg", "slide", "play", "fixed", "ratio", "photos", "links", "ref", "id"];
   const parts = order.filter(k => it[k] != null).map(k => {
     let v = it[k];
     if (k === "links" || k === "ref") v = "[" + v.map(([n, u]) => `[${J(n)},${J(u)}]`).join(",") + "]";
