@@ -66,6 +66,7 @@ nav{display:inline}
 nav a{text-decoration:none}
 .top .sep{display:inline-block;width:1.5px;height:.95em;background:var(--fg);vertical-align:-.1em;margin:0 .55em}
 nav a.on{color:var(--accent)}
+.top .about-ni{float:right;margin-left:1.2em}
 
 /* about */
 #about{padding-top:30.6px;max-width:44em;font-size:20.7px}   /* 작품 페이지 본문과 같은 크기 */
@@ -317,7 +318,8 @@ const nav = document.getElementById("nav");
 const box = document.getElementById("sections");
 
 /* 메뉴+구분선을 한 덩어리로 묶어서, 줄이 바뀔 때 구분선이 줄 맨 앞에 오지 않게 */
-nav.innerHTML = [`<a href="#about" data-id="about">소개</a>`, ...DATA.map(s => `<a href="#${s.id}" data-id="${s.id}">${s.title}</a>`)].map((a, i, all) => `<span class="ni">${a}${i < all.length - 1 ? '<span class="sep" aria-hidden="true"></span>' : ""}</span>`).join(" ");
+/* 2027-01-02: 소개는 작품 메뉴와 구분되게 오른쪽 끝으로 (맨 앞에 두고 float:right — 첫 줄 오른쪽에 붙음) */
+nav.innerHTML = `<span class="ni about-ni"><a href="#about" data-id="about">소개</a></span>` + DATA.map(s => `<a href="#${s.id}" data-id="${s.id}">${s.title}</a>`).map((a, i, all) => `<span class="ni">${a}${i < all.length - 1 ? '<span class="sep" aria-hidden="true"></span>' : ""}</span>`).join(" ");
 
 /* 태그: 누르면 #tag/태그 — 같은 태그 작품만 모아 봄 */
 const tagList = t => (t || "").split("|").map(x => x.trim()).filter(Boolean);
