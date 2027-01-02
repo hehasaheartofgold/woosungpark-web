@@ -368,7 +368,7 @@ function renderWork(it){
   const onlyPic = !game && !it.video;
   const slides = [...(onlyPic && it.img && it.photos ? ["../" + it.img] : []), ...(it.photos || [])];
   const gal = slides.length ? `<div class="gal">
-      <div class="gal-track">${slides.map((f, i) => {
+      <div class="gal-track"${slides.length > 1 ? ` data-n="${slides.length}"` : ""}>${(slides.length > 1 ? [slides[slides.length - 1], ...slides, slides[0]] : slides).map((f, i) => {
         const src = "images/gal/" + f, vid = /\.mp4$/i.test(f);
         return `<figure class="gal-s">${vid
           ? `<video src="${src}" poster="${src.replace(/\.mp4$/i, ".jpg")}" controls playsinline preload="none"></video>`
@@ -434,7 +434,7 @@ function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   if (!BYID[h]) work.innerHTML = "";   // 작품 페이지를 떠나면 게임·영상(카메라 포함)을 끔
   if (h.startsWith("tag/")) { restoreHome = false; renderTag(h.slice(4)); show("tag"); mark(""); window.scrollTo(0, 0); return; }
-  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); fitFixed(); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
+  if (BYID[h]) { restoreHome = false; renderWork(BYID[h]); show("work"); fitFixed(); galInit(); mark(BYID[h]._sec.id); window.scrollTo(0, 0); return; }
   if (h === "about") { restoreHome = false; show("about"); mark("about"); window.scrollTo(0, 0); return; }
   /* 상위 항목(#film 등)을 누르면 그 항목만, 이름(주소 없음)을 누르면 전부 */
   const sec = DATA.some(s => s.id === h) ? h : "";
@@ -457,13 +457,31 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-back]") && cameFromHome) { e.preventDefault(); restoreHome = true; history.back(); }
 });
 window.addEventListener("popstate", () => { if (current === "work") restoreHome = true; });
-/* 사진 넘기기 동작 */
+/* 사진 넘기기 동작 — 끝없이 돎: 맨 앞에 마지막 장, 맨 뒤에 첫 장 사본을 두고,
+   사본에 닿으면 소리 없이 진짜 장으로 옮김 (마지막 → 다음 = 오른쪽으로 계속 가서 첫 장) */
+const galN = t => +t.dataset.n || t.children.length;
+const galIdx = t => Math.round(t.scrollLeft / t.clientWidth);
+const galJump = (t, i) => { t.style.scrollBehavior = "auto"; t.style.scrollSnapType = "none"; t.scrollLeft = i * t.clientWidth; t.offsetWidth; t.style.scrollBehavior = ""; t.style.scrollSnapType = ""; };
+const galShow = (t, i) => {   // i = 트랙 안 위치(사본 포함) → 화면의 '몇 번째 장'
+  const n = galN(t), c = t.parentNode.querySelector(".gal-n span");
+  if (c) c.textContent = t.dataset.n ? ((i - 1) % n + n) % n + 1 : i + 1;
+};
+const galInit = () => document.querySelectorAll(".gal-track[data-n]").forEach(t => { if (!t.dataset.ready) { galJump(t, 1); t.dataset.ready = 1; } });
+const galFix = t => {   // 사본 위에 멈췄으면 진짜 장으로
+  if (!t.dataset.n) return;
+  const n = galN(t), i = galIdx(t);
+  if (i <= 0) galJump(t, n); else if (i >= n + 1) galJump(t, 1);
+};
 const galGo = (g, d) => {
-  const t = g.querySelector(".gal-track"), n = t.children.length;
-  let i = Math.round(t.scrollLeft / t.clientWidth) + d;
-  if (i < 0) i = n - 1; if (i >= n) i = 0;
-  t.scrollTo({ left: i * t.clientWidth });
-  const c = g.querySelector(".gal-n span"); if (c) c.textContent = i + 1;
+  const t = g.querySelector(".gal-track");
+  if (t.dataset.n) {
+    galFix(t);
+    const i = galIdx(t) + d;
+    t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" }); galShow(t, i);
+  } else {
+    const n = t.children.length; let i = galIdx(t) + d; i = (i + n) % n;
+    t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" }); galShow(t, i);
+  }
   t.querySelectorAll("video").forEach(v => v.pause());
 };
 document.addEventListener("click", e => {
@@ -474,12 +492,13 @@ document.addEventListener("click", e => {
     galGo(g, e.clientX < r.left + r.width / 3 ? -1 : 1);   // 사진 왼쪽 1/3 누르면 이전, 나머지는 다음
   }
 });
+let galT;
 document.addEventListener("scroll", e => {
   const t = e.target; if (!t.classList || !t.classList.contains("gal-track")) return;
-  const i = Math.round(t.scrollLeft / t.clientWidth), c = t.parentNode.querySelector(".gal-n span");
-  if (c) c.textContent = i + 1;
-  [...t.querySelectorAll("video")].forEach((v, k) => { if (v.closest(".gal-s") !== t.children[i]) v.pause(); });
+  galShow(t, galIdx(t));
+  clearTimeout(galT); galT = setTimeout(() => galFix(t), 140);   // 스크롤이 멈추면 사본 → 진짜
 }, true);
+window.addEventListener("resize", () => document.querySelectorAll(".gal-track").forEach(t => { const i = Math.round(t.scrollLeft / (t.scrollWidth / t.children.length)); galJump(t, i); }));
 document.addEventListener("keydown", e => {
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !views.work.hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
     const g = work.querySelector(".gal"); if (g) { e.preventDefault(); galGo(g, e.key === "ArrowLeft" ? -1 : 1); }
