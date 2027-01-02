@@ -6,6 +6,7 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const HTML = path.join(__dirname, "..", "index.html");
+const WORK = path.join(__dirname, "..", "images", "work");   // 작품별 사진 폴더: thumb.jpg + 01.jpg, 02.mp4 …
 const [, , cmd, notePath] = process.argv;
 if (!["export", "import"].includes(cmd) || !notePath) {
   console.error("사용: node tools/content.js export|import <노트.md>"); process.exit(1);
@@ -135,8 +136,37 @@ function itemJs(it) {
   });
   return "    { " + parts.join(", ") + " },";
 }
+/* 작품 폴더 훑기: thumb.jpg·*-poster.jpg 빼고 이름순. 폴더가 정본(지우면 빠지고, 이름 바꾸면 순서 바뀜) */
+function folderPhotos(img) {
+  const d = path.join(WORK, img || "");
+  if (!img || !fs.existsSync(d)) return null;
+  return fs.readdirSync(d).filter(f => /\.(jpe?g|png|webp|gif|mp4)$/i.test(f) && f !== "thumb.jpg" && !/-poster\.jpg$/i.test(f))
+    .sort((a, b) => a.localeCompare(b, "ko", { numeric: true }))
+    .map(f => /\.jpg$/i.test(f) ? f.replace(/\.jpg$/i, "") : f);
+}
+/* 노트의 '- 사진:' 줄을 폴더 내용으로 고쳐 쓰기 (### 순서 = 작품 순서) */
+function syncNotePhotos(md, items) {
+  const lines = md.split("\n"), out = []; let k = -1, inItem = false, wrote = false;
+  const flush = () => { if (inItem && !wrote && items[k] && items[k].photos && items[k].photos.length) { while (out.length && out[out.length - 1] === "") out.pop(); out.push("- 사진: " + items[k].photos.join(", "), ""); } };
+  for (const l of lines) {
+    if (/^### /.test(l) && !/^## about/.test(l)) { flush(); k++; inItem = true; wrote = false; out.push(l); continue; }
+    if (/^## /.test(l)) { flush(); inItem = false; out.push(l); continue; }
+    if (inItem && /^-\s+사진:/.test(l)) { wrote = true; const p = items[k].photos; if (p && p.length) out.push("- 사진: " + p.join(", ")); continue; }
+    out.push(l);
+  }
+  flush();
+  return out.join("\n");
+}
 function doImport() {
-  const { DATA, about } = parseNote(fs.readFileSync(notePath, "utf8"));
+  const md0 = fs.readFileSync(notePath, "utf8");
+  const { DATA, about } = parseNote(md0);
+  const all = DATA.flatMap(s => s.items);
+  let changed = 0;
+  all.forEach(it => { const p = folderPhotos(it.img); if (p === null) return; const before = JSON.stringify(it.photos || []);
+    if (p.length) it.photos = p; else delete it.photos; if (JSON.stringify(it.photos || []) !== before) changed++; });
+  const md1 = syncNotePhotos(md0, all);
+  if (md1 !== md0) fs.writeFileSync(notePath, md1);
+  if (changed) console.log(`폴더 기준으로 사진 목록 바뀐 작품: ${changed}`);
   if (!DATA.length) { console.error("노트에서 항목을 못 찾음 — 중단"); process.exit(1); }
   const js = "const DATA = [\n" + DATA.map(s =>
     `  { id:${J(s.id)}, title:${J(s.title)},\n    fields:${J(s.fields)},` + (s.intro ? `\n    intro:${J(s.intro)},` : "") +
